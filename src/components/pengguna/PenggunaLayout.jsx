@@ -129,9 +129,9 @@ function PenggunaLayout({ onLogout }) {
               <small>Pengguna LaporPak</small>
             </div>
           </div>
-          <button className="pg-logout-btn" onClick={handleLogout}>
-            <IconLogout /> Keluar
-          </button>
+          <button type="button" className="pg-logout-btn" onClick={handleLogout}>
+  <IconLogout /> Kembali ke Beranda
+</button>
         </div>
       </aside>
 

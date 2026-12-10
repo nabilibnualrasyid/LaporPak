@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 
-function Dashboard({ laporan }) {
+function Dashboard({ laporan, user }) {
   const penugasanSaya = laporan.filter(
-    (item) => item.teknisi?.trim() === 'Petugas Teknis',
-  )
+  (item) => item.usernameTeknisi === user?.username,
+)
 
   const selesai = penugasanSaya.filter(
     (item) => item.status === 'Selesai',

@@ -6,8 +6,8 @@ function Placeholder({ judul, deskripsi }) {
     <div className="pg-content">
       <div className="pg-panel" style={{ textAlign: 'center', padding: '60px 30px' }}>
         <div style={{ fontSize: 48, marginBottom: 16, opacity: 0.35 }}>⚙</div>
-        <h2 style={{ margin: '0 0 10px', fontSize: 20, color: '#263238' }}>{judul}</h2>
-        <p style={{ margin: 0, color: '#546E7A', fontSize: 14, lineHeight: 1.7, maxWidth: 360, marginInline: 'auto' }}>
+        <h2 style={{ margin: '0 0 10px', fontSize: 20, color: '#263746' }}>{judul}</h2>
+        <p style={{ margin: 0, color: '#607D8B', fontSize: 14, lineHeight: 1.7, maxWidth: 360, marginInline: 'auto' }}>
           {deskripsi || 'Halaman ini sedang dalam pengembangan dan akan segera tersedia.'}
         </p>
       </div>

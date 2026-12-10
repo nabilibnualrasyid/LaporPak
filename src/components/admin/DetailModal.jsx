@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 // Opsi status penanganan yang diizinkan berdasarkan verifikasi
 const STATUS_PENANGANAN = [
   'Menunggu verifikasi',
@@ -15,17 +17,83 @@ function badgeStyle(status) {
   if (s.includes('menunggu penanganan')) return { background: '#FFF3E0', color: '#E65100' }
   if (s.includes('terverifikasi'))  return { background: '#E3F0F7', color: '#1A5276' }
   if (s.includes('ditolak'))        return { background: '#FFEBEE', color: '#B71C1C' }
-  return { background: '#ECEFF1', color: '#455A64' }
+  return { background: '#EDF3F6', color: '#173B50' }
 }
 
 function DetailModal({
   pilihanLaporan,
+  daftarTeknisi,
   form,
   setForm,
   errors,
   onSimpan,
   onTutup,
 }) {
+  
+  
+    const [daftarFoto, setDaftarFoto] = useState([])
+    const [daftarProgres, setDaftarProgres] = useState([])
+
+  useEffect(() => {
+    async function ambilFoto() {
+      try {
+        const response = await fetch('http://localhost:5000/api/foto')
+        const data = await response.json()
+
+        if (!response.ok) {
+          throw new Error('Gagal mengambil foto')
+        }
+
+        setDaftarFoto(
+          data.filter(
+            (foto) =>
+              String(foto.id_laporan) ===
+              String(pilihanLaporan?.id_laporan || pilihanLaporan?.id)
+          )
+        )
+      } catch (error) {
+        console.error('Gagal mengambil foto:', error)
+      }
+    }
+
+    if (pilihanLaporan) {
+      ambilFoto()
+    } else {
+      setDaftarFoto([])
+    }
+  }, [pilihanLaporan])
+
+
+  useEffect(() => {
+  async function ambilProgres() {
+    try {
+      const response = await fetch('http://localhost:5000/api/progres')
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error('Gagal mengambil data progres')
+      }
+
+      setDaftarProgres(
+        data.filter(
+          (progres) =>
+            String(progres.id_laporan) ===
+            String(pilihanLaporan?.id_laporan || pilihanLaporan?.id)
+        )
+      )
+    } catch (error) {
+      console.error('Gagal mengambil progres:', error)
+    }
+  }
+
+  if (pilihanLaporan) {
+    ambilProgres()
+  } else {
+    setDaftarProgres([])
+  }
+}, [pilihanLaporan])
+
+
   if (!pilihanLaporan) {
     return null
   }
@@ -82,6 +150,45 @@ function DetailModal({
             </span>
           </small>
         </div>
+
+                <p className="admin-modal-section-label">Foto Laporan dan Bukti Perbaikan</p>
+
+        {daftarFoto.length === 0 ? (
+          <p>Belum ada foto yang tersedia.</p>
+        ) : (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            {daftarFoto.map((foto) => (
+              <div key={foto.id_foto}>
+                <img
+                  src={`http://localhost:5000/uploads/${foto.nama_file}`}
+                  alt="Foto laporan atau bukti perbaikan"
+                  style={{
+                    width: 150,
+                    height: 120,
+                    objectFit: 'cover',
+                    borderRadius: 8,
+                  }}
+                />
+                <small>{foto.jenis_foto}</small>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <p className="admin-modal-section-label">Riwayat Progres Perbaikan</p>
+
+{daftarProgres.length === 0 ? (
+  <p>Belum ada progres perbaikan.</p>
+) : (
+  <div>
+    {daftarProgres.map((progres) => (
+      <div key={progres.id_progres} style={{ marginBottom: 12 }}>
+        <strong>{progres.status}</strong>
+        <p>{progres.keterangan}</p>
+      </div>
+    ))}
+  </div>
+)}
 
         {/* ════════════════════════════════════════════
             BAGIAN BARU: Verifikasi Laporan
@@ -147,7 +254,7 @@ function DetailModal({
             ))}
           </select>
           {!bisaUbahStatus && (
-            <small style={{ marginTop: 5, display: 'block', color: '#90A4AE', fontSize: 11 }}>
+            <small style={{ marginTop: 5, display: 'block', color: '#607D8B', fontSize: 11 }}>
               {ditolak
                 ? 'Laporan ditolak — status penanganan tidak dapat diubah.'
                 : 'Status penanganan dapat diubah setelah laporan diverifikasi.'}
@@ -200,31 +307,30 @@ function DetailModal({
           </select>
         </label>
 
-        <label>
-          Petugas Teknisi
-          <input
-            className={errors.teknisi ? 'admin-input-error' : ''}
-            value={form.teknisi}
-            onChange={(e) => setForm({ ...form, teknisi: e.target.value })}
-            placeholder="Nama petugas teknis"
-          />
-          {errors.teknisi && (
-            <small className="admin-error-text">{errors.teknisi}</small>
-          )}
-        </label>
+        
+<label>
+  Petugas Teknisi
+  <select
+    value={form.teknisi}
+    onChange={(e) =>
+      setForm({ ...form, teknisi: e.target.value })
+    }
+  >
+    <option value="">Pilih Petugas Teknisi</option>
 
-        <div className="admin-modal-actions">
-          <button
-            type="button"
-            className="admin-button-secondary"
-            onClick={onTutup}
-          >
-            Batal
-          </button>
-          <button className="admin-button-primary" type="submit">
-            Simpan Perubahan
-          </button>
-        </div>
+    {daftarTeknisi.map((petugas) => (
+      <option
+        key={petugas.id_pengguna}
+        value={petugas.username}
+      >
+        {petugas.nama}
+      </option>
+    ))}
+  </select>
+</label>
+
+
+        {/* Tambahkan tombol aksi simpan / batal di sini jika belum ada */}
       </form>
     </div>
   )

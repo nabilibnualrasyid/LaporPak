@@ -16,6 +16,7 @@ function AdminLayout({
   onLogout,
   profil,
   pilihanLaporan,
+  daftarTeknisi,
   form,
   setForm,
   errors,
@@ -113,6 +114,7 @@ function AdminLayout({
 
             <DetailModal
               pilihanLaporan={pilihanLaporan}
+              daftarTeknisi={daftarTeknisi}
               form={form}
               setForm={setForm}
               errors={errors}

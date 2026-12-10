@@ -1,8 +1,7 @@
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-function DetailPenugasan({ laporan, setLaporan }) {
+function DetailPenugasan({ laporan, setLaporan, user }) {
   const { id } = useParams()
 
   const item = laporan.find(
@@ -12,7 +11,36 @@ function DetailPenugasan({ laporan, setLaporan }) {
   const [progres, setProgres] = useState(item?.progres || '')
   const [status, setStatus] = useState(item?.status || 'Dalam penanganan')
   const [fotoBukti, setFotoBukti] = useState(item?.fotoBukti || '')
+  const [daftarFoto, setDaftarFoto] = useState([])
+  const [fileFoto, setFileFoto] = useState(null)
   const [pesan, setPesan] = useState('')
+
+  useEffect(() => {
+  async function ambilFoto() {
+    try {
+      const response = await fetch('http://localhost:5000/api/foto')
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error('Gagal mengambil data foto')
+      }
+
+      setDaftarFoto(
+        data.filter(
+          (foto) =>
+            String(foto.id_laporan) ===
+            String(item?.id_laporan || item?.id)
+        )
+      )
+    } catch (error) {
+      console.error('Gagal mengambil foto:', error)
+    }
+  }
+
+  if (item) {
+    ambilFoto()
+  }
+}, [item])
 
   if (!item) {
     return (
@@ -54,6 +82,7 @@ function DetailPenugasan({ laporan, setLaporan }) {
       e.target.value = ''
       return
     }
+    setFileFoto(file)
 
     const reader = new FileReader()
 
@@ -65,8 +94,94 @@ function DetailPenugasan({ laporan, setLaporan }) {
     reader.readAsDataURL(file)
   }
 
-  function simpanPerbaikan(e) {
-    e.preventDefault()
+  
+async function simpanPerbaikan(e) {
+  e.preventDefault()
+
+  try {
+    const response = await fetch('http://localhost:5000/api/progres', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        id_laporan: item.id_laporan || item.id,
+        id_teknisi: user.id_pengguna,
+        keterangan: progres,
+        status: status,
+      }),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.error || data.message)
+    }
+
+    const responseStatus = await fetch(
+  `http://localhost:5000/api/laporan/${item.id_laporan || item.id}/status`,
+  {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      status: status === 'Selesai' ? 'Selesai' : 'Dalam Proses',
+    }),
+  }
+)
+
+const dataStatus = await responseStatus.json()
+
+if (!responseStatus.ok) {
+  throw new Error(dataStatus.error || dataStatus.message)
+}
+
+if (fileFoto) {
+  const formData = new FormData()
+
+  formData.append('foto', fileFoto)
+  formData.append('id_laporan', item.id_laporan || item.id)
+  formData.append('id_progres', data.id_progres)
+  formData.append(
+    'jenis_foto',
+    status === 'Selesai' ? 'Selesai' : 'Progres'
+  )
+
+  const responseFoto = await fetch(
+    'http://localhost:5000/api/foto',
+    {
+      method: 'POST',
+      body: formData,
+    }
+  )
+
+  const dataFoto = await responseFoto.json()
+
+  if (!responseFoto.ok) {
+    throw new Error(dataFoto.error || dataFoto.message)
+  }
+}
+
+    const responseLaporan = await fetch(
+  `http://localhost:5000/api/laporan/${item.id_laporan || item.id}`,
+  {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      status:
+        status === 'Selesai'
+          ? 'Selesai'
+          : 'Dalam Proses',
+    }),
+  }
+)
+
+if (!responseLaporan.ok) {
+  throw new Error('Gagal memperbarui status laporan')
+}
 
     setLaporan((sebelumnya) =>
       sebelumnya.map((data) =>
@@ -77,12 +192,16 @@ function DetailPenugasan({ laporan, setLaporan }) {
               status,
               fotoBukti,
             }
-          : data,
-      ),
+          : data
+      )
     )
 
-    setPesan('Perubahan perbaikan berhasil disimpan.')
+    setPesan('Progres berhasil disimpan ke database.')
+  } catch (error) {
+    console.error('Gagal menyimpan progres:', error)
+    setPesan('Gagal menyimpan progres: ' + error.message)
   }
+}
 
   return (
     <section className="petugas-page">
@@ -186,12 +305,26 @@ function DetailPenugasan({ laporan, setLaporan }) {
         </label>
 
         {fotoBukti && (
-          <img
-            src={fotoBukti}
-            alt="Bukti hasil perbaikan"
-            style={{ display: 'block', maxWidth: '100%', maxHeight: 250, marginTop: 12 }}
-          />
-        )}
+  <img
+    src={fotoBukti}
+    alt="Pratinjau foto bukti"
+    style={{ display: 'block', maxWidth: '100%', maxHeight: 250, marginTop: 12 }}
+  />
+)}
+
+{daftarFoto.map((foto) => (
+  <img
+    key={foto.id_foto}
+    src={`http://localhost:5000/uploads/${foto.nama_file}`}
+    alt="Foto bukti perbaikan"
+    style={{
+      display: 'block',
+      maxWidth: '100%',
+      maxHeight: 250,
+      marginTop: 12,
+    }}
+  />
+))}
 
         <button type="submit" style={{ marginTop: 20 }}>
           Simpan Perubahan

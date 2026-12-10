@@ -7,23 +7,26 @@ import DaftarPenugasan from '../../pages/petugas/DaftarPenugasan'
 import DetailPenugasan from '../../pages/petugas/DetailPenugasan'
 import RiwayatPenugasan from '../../pages/petugas/RiwayatPenugasan'
 
-function PetugasRoutes({ onLogout, laporan, setLaporan }) {
+function PetugasRoutes({ onLogout, laporan, setLaporan, user }) {
+  const laporanPetugas = laporan.filter(
+    (item) => item.usernameTeknisi === user?.username
+  )
   return (
     <Routes>
       <Route
         path="/petugas"
-        element={<PetugasLayout onLogout={onLogout} />}
+        element={<PetugasLayout onLogout={onLogout} user={user} />}
       >
         {/* Halaman Dashboard */}
         <Route
           index
-          element={<Dashboard laporan={laporan} />}
+          element={<Dashboard laporan={laporanPetugas} user={user} />}
         />
 
         {/* Halaman Daftar Penugasan */}
         <Route
           path="penugasan"
-          element={<DaftarPenugasan laporan={laporan} />}
+          element={<DaftarPenugasan laporan={laporanPetugas} />}
         />
 
         {/* Halaman Detail Penugasan */}
@@ -31,14 +34,15 @@ function PetugasRoutes({ onLogout, laporan, setLaporan }) {
           path="penugasan/:id"
           element={
             <DetailPenugasan
-              laporan={laporan}
-              setLaporan={setLaporan}
-            />
+  laporan={laporanPetugas}
+  setLaporan={setLaporan}
+  user={user}
+/>
           }
         />
         <Route
   path="riwayat"
-  element={<RiwayatPenugasan laporan={laporan} />}
+  element={<RiwayatPenugasan laporan={laporanPetugas} />}
 />
       </Route>
 
