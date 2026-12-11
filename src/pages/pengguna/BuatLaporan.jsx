@@ -183,11 +183,11 @@ function BuatLaporan({ laporanPengguna, setLaporanPengguna }) {
       <div className="pg-content">
         <div className="pg-panel" style={{ textAlign: 'center', padding: '56px 32px' }}>
           <div style={{ fontSize: 52, marginBottom: 16 }}>✅</div>
-          <h2 style={{ margin: '0 0 10px', fontSize: 22, color: '#263238' }}>Laporan Berhasil Dikirim!</h2>
-          <p style={{ margin: '0 0 6px', color: '#546E7A', fontSize: 14 }}>
-            ID Laporan: <strong style={{ color: '#455A64', fontFamily: 'monospace' }}>{idBaru}</strong>
+          <h2 style={{ margin: '0 0 10px', fontSize: 22, color: '#263746' }}>Laporan Berhasil Dikirim!</h2>
+          <p style={{ margin: '0 0 6px', color: '#607D8B', fontSize: 14 }}>
+            ID Laporan: <strong style={{ color: '#1F6678', fontFamily: 'monospace' }}>{idBaru}</strong>
           </p>
-          <p style={{ margin: '0 0 28px', color: '#78909C', fontSize: 13 }}>
+          <p style={{ margin: '0 0 28px', color: '#607D8B', fontSize: 13 }}>
             Laporan Anda sedang menunggu verifikasi dari Admin.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -213,8 +213,8 @@ function BuatLaporan({ laporanPengguna, setLaporanPengguna }) {
     return (
       <div className="pg-content">
         <div className="pg-panel">
-          <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700, color: '#263238' }}>Konfirmasi Laporan</h2>
-          <p style={{ margin: '0 0 22px', fontSize: 13, color: '#546E7A' }}>
+          <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700, color: '#263746' }}>Konfirmasi Laporan</h2>
+          <p style={{ margin: '0 0 22px', fontSize: 13, color: '#607D8B' }}>
             Periksa kembali data laporan sebelum mengirim.
           </p>
           <div className="pg-konfirmasi-grid">
@@ -237,7 +237,7 @@ function BuatLaporan({ laporanPengguna, setLaporanPengguna }) {
             <div className="pg-konfirmasi-row">
               <span>Foto</span>
               {fotoPreview
-                ? <img src={fotoPreview} alt="preview" style={{ maxWidth: 160, borderRadius: 8, border: '1px solid #DDE5EB' }} />
+                ? <img src={fotoPreview} alt="preview" style={{ maxWidth: 160, borderRadius: 8, border: '1px solid #D4E4E8' }} />
                 : <strong style={{ color: '#c62828' }}>Foto belum diunggah</strong>
               }
             </div>
@@ -261,8 +261,8 @@ function BuatLaporan({ laporanPengguna, setLaporanPengguna }) {
   return (
     <div className="pg-content">
       <div className="pg-panel">
-        <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700, color: '#263238' }}>Buat Laporan Kerusakan</h2>
-        <p style={{ margin: '0 0 24px', fontSize: 13, color: '#546E7A' }}>
+        <h2 style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700, color: '#263746' }}>Buat Laporan Kerusakan</h2>
+        <p style={{ margin: '0 0 24px', fontSize: 13, color: '#607D8B' }}>
           Isi semua data dengan benar agar laporan dapat segera diproses.
         </p>
 
@@ -375,7 +375,7 @@ function BuatLaporan({ laporanPengguna, setLaporanPengguna }) {
           <div className="pg-field" style={{ marginTop: 16 }}>
             <label>
               Deskripsi Kerusakan <span className="pg-required">*</span>
-              <span style={{ marginLeft: 'auto', fontSize: 11, color: form.deskripsi.length > 450 ? '#c62828' : '#78909C' }}>
+              <span style={{ marginLeft: 'auto', fontSize: 11, color: form.deskripsi.length > 450 ? '#c62828' : '#607D8B' }}>
                 {form.deskripsi.length}/500
               </span>
             </label>

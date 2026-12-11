@@ -139,8 +139,11 @@ function LandingPage({ onGoToLogin, onGoToUser }) {
       <header className={`lp-navbar${scrolled ? ' lp-navbar--scrolled' : ''}`}>
         <div className="lp-navbar__inner">
           <div className="lp-navbar__brand">
-            <span className="lp-navbar__icon"><IconClipboard /></span>
-            <span className="lp-navbar__name">LaporPak</span>
+            <img
+              className="lp-navbar__logo"
+              src="/laporpak-logo-transparent.webp"
+              alt="Logo LaporPak"
+            />
           </div>
 
           {/* Desktop nav */}

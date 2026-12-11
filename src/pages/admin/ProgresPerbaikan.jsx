@@ -1,7 +1,11 @@
 import ReportTable from '../../components/admin/ReportTable'
 
 function ProgresPerbaikan({ laporan, onSelect }) {
-  const data = laporan.filter((item) => item.status === 'Dalam penanganan')
+  const data = laporan.filter(
+  (item) =>
+    item.status === 'Dalam Proses' ||
+    item.status === 'Dalam penanganan'
+)
 
   return (
     <ReportTable

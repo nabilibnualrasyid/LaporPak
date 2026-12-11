@@ -8,44 +8,43 @@ import PenggunaRoutes from './components/pengguna/PenggunaRoutes'
 import Login from './components/Login'
 import ScanQR from './pages/pengguna/ScanQR'
 
-const laporanAwal = [
-  {
-    id: 'LP-001',
-    fasilitas: 'Lampu ruang kelas',
-    lokasi: 'Gedung A - Ruang 201',
-    kerusakan: 'Sedang',
-    dampak: 'Kegiatan belajar',
-    prioritas: 'Menengah',
-    status: 'Menunggu verifikasi',
-  },
-  {
-    id: 'LP-002',
-    fasilitas: 'Kursi mahasiswa',
-    lokasi: 'Gedung B - Ruang 105',
-    kerusakan: 'Ringan',
-    dampak: 'Kenyamanan',
-    prioritas: 'Rendah',
-    status: 'Menunggu verifikasi',
-  },
-  {
-    id: 'LP-003',
-    fasilitas: 'AC ruang laboratorium',
-    lokasi: 'Gedung C - Lab Komputer',
-    kerusakan: 'Berat',
-    dampak: 'Praktikum',
-    prioritas: 'Tinggi',
-    status: 'Dalam penanganan',
-  },
-]
 
-function bacaLaporan() {
-  try {
-    const dataTersimpan = localStorage.getItem('laporpak_laporan')
-    return dataTersimpan ? JSON.parse(dataTersimpan) : laporanAwal
-  } catch {
-    return laporanAwal
-  }
+function ubahDataLaporan(data) {
+  return data.map((item) => {
+    let status = item.status
+    let verifikasi = 'Menunggu verifikasi'
+
+    if (item.status === 'Diverifikasi') {
+      status = 'Menunggu Penanganan'
+      verifikasi = 'Terverifikasi'
+    } else if (item.status === 'Dalam Proses') {
+      status = 'Dalam penanganan'
+      verifikasi = 'Terverifikasi'
+    } else if (item.status === 'Selesai') {
+      verifikasi = 'Terverifikasi'
+    } else if (item.status === 'Ditolak') {
+      verifikasi = 'Ditolak'
+    }
+
+    return {
+      id: item.kode_laporan || `LP-${String(item.id_laporan).padStart(3, '0')}`,
+      id_laporan: item.id_laporan,
+      fasilitas: item.nama_fasilitas,
+      lokasi: `${item.lokasi_gedung} - ${item.detail_lokasi}`,
+      kerusakan: item.tingkat_kerusakan || 'Sedang',
+      dampak: item.dampak || '-',
+      prioritas: item.prioritas || 'Menengah',
+      status,
+      verifikasi,
+      alasanPenolakan: item.alasan_penolakan || '',
+      namaPelapor: item.nama_pelapor,
+      kategoriPelapor: item.kategori_pelapor,
+      nomorIndukPelapor: item.nomor_induk,
+      usernameTeknisi: item.username_teknisi || '',
+    }
+  })
 }
+
 
 function App() {
   const [view, setView] = useState('landing')
@@ -55,7 +54,7 @@ function App() {
   const [error, setError] = useState('')
 
   // Satu sumber data laporan untuk admin dan petugas.
-  const [laporan, setLaporan] = useState(bacaLaporan)
+ const [laporan, setLaporan] = useState([])
 
   // Laporan khusus pengguna (terpisah dari laporan admin/petugas)
   const [laporanPengguna, setLaporanPengguna] = useState(() => {
@@ -71,41 +70,51 @@ function App() {
 
   // Simpan perubahan laporan ke localStorage.
   useEffect(() => {
-    localStorage.setItem('laporpak_laporan', JSON.stringify(laporan))
-  }, [laporan])
-
-  useEffect(() => {
+  async function ambilLaporan() {
     try {
-      // Simpan hanya data yang bisa di-serialize (tanpa File object)
-      const serializable = laporanPengguna.map(({ fotoPreview, ...rest }) => rest)
-      localStorage.setItem('laporpak_laporan_pengguna', JSON.stringify(serializable))
-    } catch {
-      // localStorage penuh atau error lain — abaikan
+      const response = await fetch('http://localhost:5000/api/laporan')
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message)
+      }
+
+      setLaporan(ubahDataLaporan(data))
+    } catch (error) {
+      console.error('Gagal mengambil laporan:', error)
     }
-  }, [laporanPengguna])
+  }
 
-  function handleLogin(event) {
-    event.preventDefault()
+  ambilLaporan()
+}, [])
 
-    const akun = [
-      { username: 'admin', password: 'admin123' },
-      { username: 'petugas', password: 'petugas123' },
-    ]
+  
+async function handleLogin(event) {
+  event.preventDefault()
+  setError('')
 
-    const akunDitemukan = akun.find(
-      (item) =>
-        item.username === username && item.password === password,
-    )
+  try {
+    const response = await fetch('http://localhost:5000/api/pengguna/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ username, password }),
+    })
 
-    if (akunDitemukan) {
-      setUser(akunDitemukan.username)
-      setView('dashboard')
-      setError('')
+    const data = await response.json()
+
+    if (!response.ok) {
+      setError(data.message || 'Username atau password salah.')
       return
     }
 
-    setError('Username atau password salah.')
+    setUser(data.user)
+    setView('dashboard')
+  } catch (error) {
+    setError('Tidak dapat terhubung ke server.')
   }
+}
 
   function handleLogout() {
     setUser(null)
@@ -117,7 +126,7 @@ function App() {
 
   
   if (view === 'dashboard' && user) {
-    if (user === 'admin') {
+    if (user.role === 'admin') {
       return (
         <AdminRoutes
           onLogout={handleLogout}
@@ -132,6 +141,7 @@ function App() {
   onLogout={handleLogout}
   laporan={laporan}
   setLaporan={setLaporan}
+  user={user}
 />
     )
   }

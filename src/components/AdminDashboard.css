@@ -1,13 +1,13 @@
 :root {
-  --admin-primary: #607D8B;
-  --admin-dark: #455A64;
-  --admin-secondary: #90A4AE;
-  --admin-soft: #B0BEC5;
-  --admin-background: #ECEFF1;
+  --admin-primary: #173B50;
+  --admin-dark: #173B50;
+  --admin-secondary: #607D8B;
+  --admin-soft: #A7BBC6;
+  --admin-background: #EDF3F6;
   --admin-light: #F7F9FA;
   --admin-white: #FFFFFF;
-  --admin-text: #263238;
-  --admin-muted: #546E7A;
+  --admin-text: #263746;
+  --admin-muted: #607D8B;
 }
 
 .admin-layout,
@@ -58,13 +58,13 @@
 
 .admin-brand p {
   margin: 4px 0 0;
-  color: #CFD8DC;
+  color: #C5D8E2;
   font-size: 12px;
 }
 
 .admin-menu-title {
   margin: 10px 10px 12px;
-  color: #CFD8DC;
+  color: #C5D8E2;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -85,7 +85,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #ECEFF1;
+  color: #EDF3F6;
   text-align: left;
   font: inherit;
   cursor: pointer;
@@ -106,7 +106,7 @@
 }
 
 .admin-nav-link.active {
-  box-shadow: inset 3px 0 #CFD8DC;
+  box-shadow: inset 3px 0 #C5D8E2;
 }
 
 .admin-sidebar-bottom {
@@ -153,7 +153,7 @@
 }
 
 .admin-profile small {
-  color: #CFD8DC;
+  color: #C5D8E2;
 }
 
 .admin-logout {
@@ -375,8 +375,8 @@
   display: inline-block;
   padding: 6px 9px;
   border-radius: 6px;
-  background: #ECEFF1;
-  color: #455A64;
+  background: #EDF3F6;
+  color: #173B50;
   font-size: 11px;
 }
 
@@ -468,7 +468,7 @@
   width: 100%;
   margin-top: 8px;
   padding: 10px 12px;
-  border: 1px solid #CFD8DC;
+  border: 1px solid #C5D8E2;
   border-radius: 7px;
   background: white;
   color: var(--admin-text);
@@ -480,7 +480,7 @@
 }
 
 .admin-modal textarea:focus {
-  outline: 2px solid #B0BEC5;
+  outline: 2px solid #A7BBC6;
   border-color: var(--admin-primary);
 }
 
@@ -543,7 +543,7 @@
   width: 100%;
   margin-top: 8px;
   padding: 11px 12px;
-  border: 1px solid #CFD8DC;
+  border: 1px solid #C5D8E2;
   border-radius: 7px;
   background: white;
   color: var(--admin-text);
@@ -553,7 +553,7 @@
 
 .admin-modal input:focus,
 .admin-modal select:focus {
-  outline: 2px solid #B0BEC5;
+  outline: 2px solid #A7BBC6;
   border-color: var(--admin-primary);
 }
 
@@ -577,7 +577,7 @@
 }
 
 .admin-button-secondary {
-  border: 1px solid #CFD8DC;
+  border: 1px solid #C5D8E2;
   background: white;
   color: var(--admin-text);
 }
@@ -705,10 +705,10 @@
   box-sizing: border-box;
   height: 42px;
   padding: 0 12px;
-  border: 1px solid #B0BEC5;
+  border: 1px solid #A7BBC6;
   border-radius: 8px;
   background-color: #FFFFFF;
-  color: #263238;
+  color: #263746;
   font-family: inherit;
   font-size: 13px;
   outline: none;
@@ -727,8 +727,8 @@
 
 .admin-table-filters input:focus,
 .admin-table-filters select:focus {
-  border-color: #607D8B;
-  box-shadow: 0 0 0 2px rgba(96, 125, 139, 0.12);
+  border-color: #173B50;
+  box-shadow: 0 0 0 2px rgba(23, 59, 80, 0.12);
 }
 
 @media (max-width: 600px) {

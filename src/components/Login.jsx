@@ -12,21 +12,16 @@ function Login({
 }) {
   return (
     <main className="login-page">
-      <div className="login-overlay" />
-
       <section className="login-card">
         <div className="login-brand">
-          <span className="login-brand-icon">LP</span>
-          <div>
-            <p className="eyebrow">LAPORPAK</p>
-            <span className="login-brand-subtitle">
-              Smart Facility Reporting
-            </span>
-          </div>
+          <img
+            src="/laporpak-logo-transparent.webp"
+            alt="Logo LaporPak"
+            className="login-brand-logo"
+          />
         </div>
 
         <div className="login-heading">
-          <p className="login-welcome">Selamat datang kembali</p>
           <h1>Masuk ke akun</h1>
           <p className="login-description">
             Masuk untuk mengelola laporan fasilitas kampus.
@@ -76,8 +71,6 @@ function Login({
           >
             Kembali ke Beranda
           </button>
-
-          <p>Smart Facility Reporting Kampus</p>
         </div>
       </section>
     </main>

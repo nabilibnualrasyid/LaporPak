@@ -28,7 +28,7 @@ function RiwayatLaporan({ laporanPengguna }) {
       <div className="pg-content">
         <div className="pg-panel">
           <div className="pg-empty">
-            <p style={{ fontSize: 16, fontWeight: 600, color: '#263238', marginBottom: 6 }}>Belum ada laporan yang dibuat.</p>
+            <p style={{ fontSize: 16, fontWeight: 600, color: '#263746', marginBottom: 6 }}>Belum ada laporan yang dibuat.</p>
             <p style={{ fontSize: 13 }}>Mulai laporkan kerusakan fasilitas kampus yang Anda temukan.</p>
             <button className="pg-btn-dark" style={{ marginTop: 8 }} onClick={() => navigate('/pengguna/laporan')}>
               Buat Laporan Pertama
@@ -43,8 +43,8 @@ function RiwayatLaporan({ laporanPengguna }) {
     <div className="pg-content">
       <div className="pg-panel-heading" style={{ marginBottom: 0 }}>
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 700, color: '#263238' }}>Riwayat Laporan</h2>
-          <p style={{ margin: 0, fontSize: 13, color: '#546E7A' }}>Semua laporan yang pernah Anda buat</p>
+          <h2 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 700, color: '#263746' }}>Riwayat Laporan</h2>
+          <p style={{ margin: 0, fontSize: 13, color: '#607D8B' }}>Semua laporan yang pernah Anda buat</p>
         </div>
         <button className="pg-btn-dark pg-btn-sm" onClick={() => navigate('/pengguna/laporan')}>
           + Buat Laporan
@@ -69,7 +69,7 @@ function RiwayatLaporan({ laporanPengguna }) {
         </select>
       </div>
 
-      <p style={{ margin: '-4px 0 4px', fontSize: 12, color: '#78909C' }}>
+      <p style={{ margin: '-4px 0 4px', fontSize: 12, color: '#607D8B' }}>
         {filtered.length} laporan ditemukan
       </p>
 

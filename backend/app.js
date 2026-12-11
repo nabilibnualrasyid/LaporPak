@@ -1,0 +1,52 @@
+
+import express from "express";
+import cors from "cors";
+import db from "./config/database.js";
+import penggunaRoutes from "./routes/penggunaRoutes.js";
+import fasilitasRoutes from "./routes/fasilitasRoutes.js";
+import laporanRoutes from "./routes/laporanRoutes.js";
+import penugasanRoutes from "./routes/penugasanRoutes.js";
+import progresRoutes from "./routes/progresRoutes.js";
+import fotoRoutes from "./routes/fotoRoutes.js";
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use("/uploads", express.static("uploads"));
+
+app.get("/", (req, res) => {
+  res.send("Backend LaporPak berhasil berjalan!");
+});
+
+app.get("/test-db", async (req, res) => {
+  try {
+    const [rows] = await db.query("SELECT 1 AS hasil");
+
+    res.json({
+      message: "Database LaporPak berhasil terhubung!",
+      data: rows,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Koneksi database gagal!",
+      error: error.message,
+    });
+  }
+});
+
+app.use("/api/pengguna", penggunaRoutes);
+
+app.use("/api/fasilitas", fasilitasRoutes);
+
+app.use("/api/laporan", laporanRoutes);
+
+app.use("/api/penugasan", penugasanRoutes);
+
+app.use("/api/progres", progresRoutes);
+
+app.use("/api/foto", fotoRoutes);
+
+app.listen(5000, () => {
+  console.log("Server berjalan di http://localhost:5000");
+});

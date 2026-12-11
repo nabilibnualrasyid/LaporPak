@@ -10,10 +10,12 @@ const menuPetugas = [
   { label: 'Riwayat Penugasan', icon: '↻', to: '/petugas/riwayat' },
 ]
 
-function PetugasLayout({ onLogout }) {
+function PetugasLayout({ onLogout, user }) {
   const [menuTerbuka, setMenuTerbuka] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const namaPetugas = user?.nama || user?.username || 'Petugas'
+  const inisialPetugas = namaPetugas.charAt(0).toUpperCase()
 
   const menuAktif =
   menuPetugas.find((menu) => menu.to === location.pathname)?.label ||
@@ -70,11 +72,11 @@ function PetugasLayout({ onLogout }) {
 
         <div className="admin-sidebar-bottom">
           <div className="admin-profile">
-            <div className="admin-avatar">P</div>
-            <div>
-              <strong>Petugas</strong>
-              <small>Petugas Teknis</small>
-            </div>
+            <div className="admin-avatar">{inisialPetugas}</div>
+<div>
+  <strong>{namaPetugas}</strong>
+  <small>Petugas Teknisi</small>
+</div>
           </div>
 
           <button className="admin-logout" onClick={handleLogout}>
@@ -104,12 +106,12 @@ function PetugasLayout({ onLogout }) {
           </div>
 
           <div className="admin-header-user">
-            <div className="admin-avatar">P</div>
-            <div>
-              <strong>Petugas</strong>
-              <small>Petugas Teknis</small>
-            </div>
-          </div>
+  <div className="admin-avatar">{inisialPetugas}</div>
+  <div>
+    <strong>{namaPetugas}</strong>
+    <small>Petugas Teknisi</small>
+  </div>
+</div>
         </header>
 
         <section className="admin-content">

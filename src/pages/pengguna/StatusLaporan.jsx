@@ -55,8 +55,8 @@ function StatusLaporan({ laporanPengguna }) {
         <div className="pg-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
             <div>
-              <p style={{ margin: '0 0 4px', fontSize: 12, color: '#546E7A' }}>ID Laporan</p>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#263238', fontFamily: 'monospace' }}>{lap.id}</h2>
+              <p style={{ margin: '0 0 4px', fontSize: 12, color: '#607D8B' }}>ID Laporan</p>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#263746', fontFamily: 'monospace' }}>{lap.id}</h2>
             </div>
             <span className={`pg-badge ${badgeKelas(lap.status)}`}>{lap.status}</span>
           </div>
@@ -68,13 +68,13 @@ function StatusLaporan({ laporanPengguna }) {
             {lap.deskripsi && <div className="pg-konfirmasi-row"><span>Deskripsi</span><strong>{lap.deskripsi}</strong></div>}
           </div>
 
-          <h3 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700, color: '#263238' }}>Progress Penanganan</h3>
+          <h3 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700, color: '#263746' }}>Progress Penanganan</h3>
           <Timeline statusSaat={lap.status} />
 
           {lap.fotoPreview && (
             <div style={{ marginTop: 20 }}>
-              <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 600, color: '#546E7A' }}>Foto Kerusakan</p>
-              <img src={lap.fotoPreview} alt="foto" style={{ maxWidth: 280, borderRadius: 10, border: '1px solid #DDE5EB' }} />
+              <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 600, color: '#607D8B' }}>Foto Kerusakan</p>
+              <img src={lap.fotoPreview} alt="foto" style={{ maxWidth: 280, borderRadius: 10, border: '1px solid #D4E4E8' }} />
             </div>
           )}
         </div>
@@ -86,8 +86,8 @@ function StatusLaporan({ laporanPengguna }) {
     <div className="pg-content">
       <div className="pg-panel-heading" style={{ marginBottom: 0 }}>
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 700, color: '#263238' }}>Status Laporan</h2>
-          <p style={{ margin: 0, fontSize: 13, color: '#546E7A' }}>Pantau perkembangan laporan yang Anda kirim</p>
+          <h2 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 700, color: '#263746' }}>Status Laporan</h2>
+          <p style={{ margin: 0, fontSize: 13, color: '#607D8B' }}>Pantau perkembangan laporan yang Anda kirim</p>
         </div>
       </div>
 

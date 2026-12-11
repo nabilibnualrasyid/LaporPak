@@ -1,0 +1,7 @@
+POST http://localhost:5000/api/pengguna/login
+Content-Type: application/json
+
+{
+  "username": "adminlaporpak",
+  "password": "admin123"
+}
