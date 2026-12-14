@@ -145,36 +145,46 @@ function BuatLaporan({ laporanPengguna, setLaporanPengguna }) {
     setLangkah('konfirmasi')
   }
 
-  function handleKirim() {
+  async function handleKirim() {
     setKirimLoading(true)
-    const id = buatId()
-    const tanggalIso = new Date().toISOString()
-    const laporan = {
-      id,
-      // Identitas pelapor
-      kategoriPelapor: form.kategoriPelapor,
-      namaPelapor: form.namaPelapor,
-      nomorIndukPelapor: form.nomorIndukPelapor,
-      // Detail kerusakan
-      fasilitas: form.namaFasilitas,
-      lokasi: `${form.lokasi} - ${form.detailLokasi}`,
-      jenisFasilitas: form.jenisFasilitas,
-      deskripsi: form.deskripsi,
-      status: 'Menunggu verifikasi',
-      tanggal: formatTanggal(tanggalIso),
-      tanggalIso,
-      kerusakan: 'Sedang',
-      dampak: '-',
-      prioritas: 'Menengah',
-      fotoPreview: fotoPreview || null,
-    }
+    try {
+      const formData = new FormData()
+      formData.append('nama_pelapor', form.namaPelapor)
+      formData.append('kategori_pelapor', form.kategoriPelapor)
+      formData.append('nomor_induk', form.nomorIndukPelapor)
+      formData.append('lokasi_gedung', form.lokasi)
+      formData.append('detail_lokasi', form.detailLokasi)
+      formData.append('jenis_fasilitas', form.jenisFasilitas)
+      formData.append('nama_fasilitas', form.namaFasilitas)
+      formData.append('deskripsi', form.deskripsi)
+      if (foto) formData.append('foto', foto)
 
-    setTimeout(() => {
-      setLaporanPengguna(prev => [laporan, ...prev])
-      setIdBaru(id)
+      const response = await fetch('http://localhost:5000/api/laporan', {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        setKirimLoading(false)
+        setErrors({ submit: data.message || 'Gagal mengirim laporan.' })
+        setLangkah('form')
+        return
+      }
+
+      // Simpan info pelapor ke sessionStorage untuk akses status/riwayat
+      sessionStorage.setItem('pelapor_nomor_induk', form.nomorIndukPelapor)
+      sessionStorage.setItem('pelapor_nama', form.namaPelapor)
+      sessionStorage.setItem('pelapor_kategori', form.kategoriPelapor)
+
+      setIdBaru(data.kode_laporan)
       setKirimLoading(false)
       setLangkah('sukses')
-    }, 800)
+    } catch (err) {
+      setKirimLoading(false)
+      setErrors({ submit: 'Tidak dapat terhubung ke server.' })
+      setLangkah('form')
+    }
   }
 
   // ── Tampilan: Sukses ──

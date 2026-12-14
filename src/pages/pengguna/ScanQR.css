@@ -161,6 +161,37 @@
   to { transform: rotate(360deg); }
 }
 
+/* Error state */
+.scanqr-viewport--error {
+  background: #FEF2F2;
+}
+
+.scanqr-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.scanqr-x {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #EF4444;
+  color: #ffffff;
+  animation: scanqr-pop 0.35s ease-out;
+}
+
+.scanqr-status-text--error {
+  color: #B91C1C !important;
+  font-size: 12px;
+  text-align: center;
+  max-width: 160px;
+}
+
 /* Success state */
 .scanqr-success {
   display: flex;
@@ -264,5 +295,60 @@
   .scanqr-viewport {
     width: 168px;
     height: 168px;
+  }
+}
+
+/* ─── Area kamera (html5-qrcode) ────── */
+
+/* Wrapper yang membungkus elemen kamera dan overlay */
+.scanqr-camera-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+
+/* Elemen target html5-qrcode — library akan menyuntikkan <video> di sini */
+.scanqr-camera-region {
+  width: 100%;
+  /* Tinggi minimum agar kamera tidak collapsed sebelum video dimuat */
+  min-height: 240px;
+}
+
+/* html5-qrcode menyuntikkan style inline pada elemen — override border */
+.scanqr-camera-region > div {
+  border: none !important;
+}
+
+/* Overlay verifying di atas kamera */
+.scanqr-camera-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 16px;
+}
+
+.scanqr-camera-overlay .scanqr-spinner {
+  border-color: rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+}
+
+.scanqr-camera-overlay .scanqr-status-text {
+  color: #ffffff;
+}
+
+@media (max-width: 480px) {
+  .scanqr-camera-wrap {
+    max-width: 100%;
+  }
+  .scanqr-camera-region {
+    min-height: 200px;
   }
 }
