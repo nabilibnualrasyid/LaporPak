@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useLaporanPengguna } from '../../hooks/useLaporanPengguna'
 
 function IconPlusCircle() {
   return (
@@ -30,14 +31,35 @@ function IconHistory() {
   )
 }
 
-function PenggunaDashboard({ laporanPengguna, onLogout }) {
+function formatTanggal(iso) {
+  if (!iso) return '-'
+  return new Date(iso).toLocaleDateString('id-ID', {
+    day: '2-digit', month: 'long', year: 'numeric',
+  })
+}
+
+function labelStatus(status) {
+  const s = status?.toLowerCase() || ''
+  if (s.includes('selesai')) return 'selesai'
+  if (s.includes('proses') || s.includes('diperbaiki') || s.includes('penanganan') || s.includes('dalam')) return 'proses'
+  return 'menunggu'
+}
+
+function PenggunaDashboard() {
   const navigate = useNavigate()
 
-  const total    = laporanPengguna.length
-  const diproses = laporanPengguna.filter(l =>
-    l.status === 'Dalam penanganan' || l.status === 'Sedang diperbaiki' || l.status === 'Menunggu penanganan'
-  ).length
-  const selesai  = laporanPengguna.filter(l => l.status === 'Selesai').length
+  const nama      = sessionStorage.getItem('pelapor_nama')      || 'Pengguna'
+  const kategori  = sessionStorage.getItem('pelapor_kategori')  || ''
+
+  // Ambil max 5 laporan terbaru untuk tabel, dan total untuk statistik
+  const { data: semuaLaporan, loading, error } = useLaporanPengguna({ limit: 100 })
+
+  const total    = semuaLaporan.length
+  const diproses = semuaLaporan.filter(l => {
+    const s = l.status?.toLowerCase() || ''
+    return s.includes('penanganan') || s.includes('diperbaiki') || s.includes('dalam')
+  }).length
+  const selesai  = semuaLaporan.filter(l => l.status?.toLowerCase().includes('selesai')).length
 
   const aksesMenu = [
     { icon: <IconPlusCircle />, label: 'Buat Laporan',    to: '/pengguna/laporan',  warna: '#1F6678' },
@@ -45,20 +67,13 @@ function PenggunaDashboard({ laporanPengguna, onLogout }) {
     { icon: <IconHistory />,    label: 'Riwayat Laporan', to: '/pengguna/riwayat',  warna: '#1F6678' },
   ]
 
-  function labelStatus(status) {
-    const s = status?.toLowerCase()
-    if (s?.includes('selesai')) return 'selesai'
-    if (s?.includes('diperbaiki') || s?.includes('penanganan') || s?.includes('dalam')) return 'proses'
-    return 'menunggu'
-  }
-
   return (
     <div className="pg-content">
       {/* Hero card */}
       <div className="pg-welcome">
         <div className="pg-welcome-text">
-          <p className="pg-welcome-label">SELAMAT DATANG</p>
-          <h2>Halo, Pengguna!</h2>
+          <p className="pg-welcome-label">SELAMAT DATANG{kategori ? ` · ${kategori.toUpperCase()}` : ''}</p>
+          <h2>Halo, {nama}!</h2>
           <span>
             Selamat datang di LaporPak. Laporkan kerusakan fasilitas kampus
             dan pantau proses penanganannya.
@@ -67,14 +82,14 @@ function PenggunaDashboard({ laporanPengguna, onLogout }) {
         <div className="pg-welcome-icon">▤</div>
       </div>
 
-      {/* Statistik */}
+      {/* Statistik — dari MySQL */}
       <div className="pg-stat-grid">
         <div className="pg-stat-card">
           <div className="pg-stat-top">
             <span>Total Laporan</span>
             <span className="pg-stat-icon">▤</span>
           </div>
-          <strong>{total}</strong>
+          <strong>{loading ? '…' : total}</strong>
           <small>Semua laporan Anda</small>
         </div>
         <div className="pg-stat-card">
@@ -82,7 +97,7 @@ function PenggunaDashboard({ laporanPengguna, onLogout }) {
             <span>Sedang Diproses</span>
             <span className="pg-stat-icon">↗</span>
           </div>
-          <strong>{diproses}</strong>
+          <strong>{loading ? '…' : diproses}</strong>
           <small>Dalam penanganan</small>
         </div>
         <div className="pg-stat-card">
@@ -90,7 +105,7 @@ function PenggunaDashboard({ laporanPengguna, onLogout }) {
             <span>Selesai</span>
             <span className="pg-stat-icon">✓</span>
           </div>
-          <strong>{selesai}</strong>
+          <strong>{loading ? '…' : selesai}</strong>
           <small>Perbaikan selesai</small>
         </div>
       </div>
@@ -117,7 +132,6 @@ function PenggunaDashboard({ laporanPengguna, onLogout }) {
               key={item.label}
               className="pg-akses-card"
               onClick={() => navigate(item.to)}
-              style={{ '--akses-warna': item.warna }}
             >
               <span className="pg-akses-icon" style={{ background: item.warna + '18', color: item.warna }}>
                 {item.icon}
@@ -128,30 +142,36 @@ function PenggunaDashboard({ laporanPengguna, onLogout }) {
         </div>
       </div>
 
-      {/* Laporan terbaru */}
+      {/* Laporan terbaru — dari MySQL */}
       <div className="pg-panel">
         <div className="pg-panel-heading">
           <h2>Laporan Terbaru</h2>
-          {laporanPengguna.length > 0 && (
+          {semuaLaporan.length > 0 && (
             <button className="pg-btn-link" onClick={() => navigate('/pengguna/riwayat')}>
               Lihat semua →
             </button>
           )}
         </div>
 
-        {laporanPengguna.length === 0 ? (
+        {error && (
+          <p style={{ color: '#B91C1C', fontSize: 13, margin: 0 }}>{error}</p>
+        )}
+
+        {!loading && !error && semuaLaporan.length === 0 && (
           <div className="pg-empty">
             <p>Belum ada laporan yang dibuat.</p>
             <button className="pg-btn-primary pg-btn-sm" onClick={() => navigate('/pengguna/laporan')}>
               <IconPlusCircle /> Buat Laporan Pertama
             </button>
           </div>
-        ) : (
+        )}
+
+        {!error && semuaLaporan.length > 0 && (
           <div className="pg-table-wrap">
             <table className="pg-table">
               <thead>
                 <tr>
-                  <th>ID</th>
+                  <th>Kode</th>
                   <th>Fasilitas</th>
                   <th>Lokasi</th>
                   <th>Tanggal</th>
@@ -159,12 +179,12 @@ function PenggunaDashboard({ laporanPengguna, onLogout }) {
                 </tr>
               </thead>
               <tbody>
-                {laporanPengguna.slice(0, 5).map((lap) => (
-                  <tr key={lap.id}>
-                    <td><code>{lap.id}</code></td>
-                    <td><strong>{lap.fasilitas}</strong></td>
-                    <td><small>{lap.lokasi}</small></td>
-                    <td><small>{lap.tanggal || '-'}</small></td>
+                {semuaLaporan.slice(0, 5).map((lap) => (
+                  <tr key={lap.id_laporan}>
+                    <td><code>{lap.kode_laporan || '-'}</code></td>
+                    <td><strong>{lap.nama_fasilitas}</strong></td>
+                    <td><small>{lap.lokasi_gedung} – {lap.detail_lokasi}</small></td>
+                    <td><small>{formatTanggal(lap.created_at)}</small></td>
                     <td>
                       <span className={`pg-badge pg-badge--${labelStatus(lap.status)}`}>
                         {lap.status}

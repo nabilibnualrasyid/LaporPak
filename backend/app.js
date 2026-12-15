@@ -1,6 +1,7 @@
 
 import express from "express";
 import cors from "cors";
+import dotenv from "dotenv";
 import db from "./config/database.js";
 import penggunaRoutes from "./routes/penggunaRoutes.js";
 import fasilitasRoutes from "./routes/fasilitasRoutes.js";
@@ -8,6 +9,8 @@ import laporanRoutes from "./routes/laporanRoutes.js";
 import penugasanRoutes from "./routes/penugasanRoutes.js";
 import progresRoutes from "./routes/progresRoutes.js";
 import fotoRoutes from "./routes/fotoRoutes.js";
+
+dotenv.config();
 
 const app = express();
 
