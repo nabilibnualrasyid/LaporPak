@@ -23,7 +23,7 @@
 
 .eyebrow {
   margin: 0 0 12px;
-  color: #173B50;
+  color: #1D4ED8;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -69,8 +69,8 @@ input {
 }
 
 input:focus {
-  outline: 2px solid #A9C8D2;
-  border-color: #287C91;
+  outline: 2px solid #93C5FD;
+  border-color: #2563EB;
 }
 
 button {
@@ -84,12 +84,12 @@ button {
 .login-button {
   margin-top: 20px;
   padding: 12px;
-  background: #173B50;
+  background: #1D4ED8;
   color: #ffffff;
 }
 
 .login-button:hover {
-  background: #287C91;
+  background: #2563EB;
 }
 
 .error-message {
@@ -114,7 +114,7 @@ button {
 
 .logo {
   padding: 0 14px 30px;
-  color: #173B50;
+  color: #1D4ED8;
   font-size: 22px;
   font-weight: 700;
 }
@@ -139,7 +139,7 @@ button {
 
 .menu-item.active {
   background: #eff6ff;
-  color: #173B50;
+  color: #1D4ED8;
   font-weight: 600;
 }
 

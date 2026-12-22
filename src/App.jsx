@@ -56,14 +56,6 @@ function App() {
   // Satu sumber data laporan untuk admin dan petugas.
  const [laporan, setLaporan] = useState([])
 
-  // Laporan khusus pengguna (terpisah dari laporan admin/petugas)
-  const [laporanPengguna, setLaporanPengguna] = useState(() => {
-    try {
-      const saved = localStorage.getItem('laporpak_laporan_pengguna')
-      return saved ? JSON.parse(saved) : []
-    } catch { return [] }
-  })
-
   function handleLogoutPengguna() {
     setView('landing')
   }
@@ -173,13 +165,7 @@ async function handleLogin(event) {
   }
 
   if (view === 'user-dashboard') {
-    return (
-      <PenggunaRoutes
-        onLogout={handleLogoutPengguna}
-        laporanPengguna={laporanPengguna}
-        setLaporanPengguna={setLaporanPengguna}
-      />
-    )
+    return <PenggunaRoutes onLogout={handleLogoutPengguna} />
   }
 
   return <LandingPage onGoToLogin={() => setView('login')} onGoToUser={() => setView('scan-qr')} />

@@ -1,7 +1,16 @@
 :root {
+  /* Palet warna LaporPak — biru modern */
+  --lp-primary: #2563EB;
+  --lp-dark: #1D4ED8;
+  --lp-light-blue: #DBEAFE;
+  --lp-background: #F8FAFC;
+  --lp-card: #FFFFFF;
+  --lp-border: #E2E8F0;
+  --lp-text: #0F172A;
+
   font-family: Arial, sans-serif;
-  color: #263746;
-  background: #F7F9FA;
+  color: var(--lp-text);
+  background: var(--lp-background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

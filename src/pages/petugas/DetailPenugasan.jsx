@@ -163,26 +163,6 @@ if (fileFoto) {
   }
 }
 
-    const responseLaporan = await fetch(
-  `http://localhost:5000/api/laporan/${item.id_laporan || item.id}`,
-  {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      status:
-        status === 'Selesai'
-          ? 'Selesai'
-          : 'Dalam Proses',
-    }),
-  }
-)
-
-if (!responseLaporan.ok) {
-  throw new Error('Gagal memperbarui status laporan')
-}
-
     setLaporan((sebelumnya) =>
       sebelumnya.map((data) =>
         data.id === item.id

@@ -13,11 +13,11 @@ function badgeStyle(status) {
   if (!status) return {}
   const s = status.toLowerCase()
   if (s.includes('selesai'))        return { background: '#E8F5E9', color: '#2E7D32' }
-  if (s.includes('dalam'))          return { background: '#E3F0F7', color: '#1A5276' }
+  if (s.includes('dalam'))          return { background: '#DBEAFE', color: '#1D4ED8' }
   if (s.includes('menunggu penanganan')) return { background: '#FFF3E0', color: '#E65100' }
-  if (s.includes('terverifikasi'))  return { background: '#E3F0F7', color: '#1A5276' }
+  if (s.includes('terverifikasi'))  return { background: '#DBEAFE', color: '#1D4ED8' }
   if (s.includes('ditolak'))        return { background: '#FFEBEE', color: '#B71C1C' }
-  return { background: '#EDF3F6', color: '#173B50' }
+  return { background: '#F1F5F9', color: '#1D4ED8' }
 }
 
 function DetailModal({
@@ -156,7 +156,7 @@ function DetailModal({
         {daftarFoto.length === 0 ? (
           <p>Belum ada foto yang tersedia.</p>
         ) : (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
             {daftarFoto.map((foto) => (
               <div key={foto.id_foto}>
                 <img
@@ -167,9 +167,9 @@ function DetailModal({
                     height: 120,
                     objectFit: 'cover',
                     borderRadius: 8,
+                    display: 'block',
                   }}
                 />
-                <small>{foto.jenis_foto}</small>
               </div>
             ))}
           </div>
@@ -254,7 +254,7 @@ function DetailModal({
             ))}
           </select>
           {!bisaUbahStatus && (
-            <small style={{ marginTop: 5, display: 'block', color: '#607D8B', fontSize: 11 }}>
+            <small style={{ marginTop: 5, display: 'block', color: '#64748B', fontSize: 11 }}>
               {ditolak
                 ? 'Laporan ditolak — status penanganan tidak dapat diubah.'
                 : 'Status penanganan dapat diubah setelah laporan diverifikasi.'}
