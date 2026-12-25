@@ -1,10 +1,45 @@
 import express from "express";
 import db from "../config/database.js";
 import multer from "multer";
+import crypto from "crypto";
 import { extname } from "path";
 import { existsSync, unlinkSync } from "fs";
 
 const router = express.Router();
+
+// ── Helper token akses pelapor ─────────────────────────────
+// Token acak dibuat sekali saat laporan dikirim, hash SHA-256
+// disimpan di DB. Plaintext token hanya ada di sisi klien.
+function hashToken(token) {
+  return crypto.createHash("sha256").update(String(token)).digest("hex");
+}
+
+function generateTokenAkses() {
+  return crypto.randomBytes(32).toString("hex");
+}
+
+// Ambil daftar hash token dari header x-akses-tokens (dipisah koma)
+function hashDariHeader(req) {
+  const header = req.headers["x-akses-tokens"];
+  if (!header) return [];
+  return String(header)
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map(hashToken);
+}
+
+// Identitas pelapor dari header (di-encodeURIComponent oleh klien)
+function identitasDariHeader(req) {
+  const nama = req.headers["x-pelapor-nama"];
+  const kategori = req.headers["x-pelapor-kategori"];
+  if (!nama || !kategori) return null;
+  try {
+    return { nama: decodeURIComponent(nama), kategori: decodeURIComponent(kategori) };
+  } catch {
+    return null;
+  }
+}
 
 // ── Multer setup (5 MB, gambar saja) ──────────────────────
 const storage = multer.diskStorage({
@@ -127,8 +162,17 @@ router.get("/milik/:nomor_induk", async (req, res) => {
     const { nomor_induk } = req.params;
     const { status, search, page = 1, limit = 20 } = req.query;
 
-    let where = "l.nomor_induk = ?";
-    const filterParams = [nomor_induk]; // parameter khusus kondisi WHERE
+    // Verifikasi identitas pelapor — nomor induk saja tidak cukup
+    const identitas = identitasDariHeader(req);
+    if (!identitas) {
+      return res.status(400).json({
+        success: false,
+        message: "Identitas pelapor tidak lengkap. Nomor induk saja tidak cukup untuk mengakses laporan.",
+      });
+    }
+
+    let where = "l.nomor_induk = ? AND l.nama_pelapor = ? AND l.kategori_pelapor = ?";
+    const filterParams = [nomor_induk, identitas.nama, identitas.kategori]; // parameter khusus kondisi WHERE
 
     if (status && status !== "Semua") {
       where += " AND l.status = ?";
@@ -138,6 +182,17 @@ router.get("/milik/:nomor_induk", async (req, res) => {
     if (search) {
       where += " AND (l.kode_laporan LIKE ? OR l.nama_fasilitas LIKE ?)";
       filterParams.push(`%${search}%`, `%${search}%`);
+    }
+
+    // Keamanan: laporan baru wajib cocok dengan salah satu token
+    // akses yang dimiliki klien. Laporan lama (token NULL) tetap
+    // mengikuti mekanisme nomor_induk agar data existing tidak hilang.
+    const hashes = hashDariHeader(req);
+    if (hashes.length > 0) {
+      where += ` AND (l.token_akses_hash IS NULL OR l.token_akses_hash IN (${hashes.map(() => "?").join(",")}))`;
+      filterParams.push(...hashes);
+    } else {
+      where += " AND l.token_akses_hash IS NULL";
     }
 
     // Hitung total SEBELUM menambahkan LIMIT/OFFSET ke params
@@ -178,9 +233,13 @@ router.get("/milik/:nomor_induk/:id_laporan", async (req, res) => {
     const { nomor_induk, id_laporan } = req.params;
     const { kode } = req.query;
 
-    // kode_laporan wajib disertakan agar tidak bisa ditebak dari id numerik saja
-    if (!kode) {
-      return res.status(400).json({ message: "Parameter kode_laporan wajib disertakan." });
+    // Verifikasi identitas pelapor — nomor induk saja tidak cukup
+    const identitas = identitasDariHeader(req);
+    if (!identitas) {
+      return res.status(400).json({
+        success: false,
+        message: "Identitas pelapor tidak lengkap. Nomor induk saja tidak cukup untuk mengakses laporan.",
+      });
     }
 
     const [rows] = await db.query(
@@ -191,13 +250,38 @@ router.get("/milik/:nomor_induk/:id_laporan", async (req, res) => {
        FROM laporan l
        LEFT JOIN penugasan pn ON l.id_laporan = pn.id_laporan
        LEFT JOIN pengguna p ON pn.id_teknisi = p.id_pengguna
-       WHERE l.id_laporan = ? AND l.nomor_induk = ? AND l.kode_laporan = ?`,
-      [id_laporan, nomor_induk, kode]
+       WHERE l.id_laporan = ? AND l.nomor_induk = ?
+         AND l.nama_pelapor = ? AND l.kategori_pelapor = ?`,
+      [id_laporan, nomor_induk, identitas.nama, identitas.kategori]
     );
 
     if (rows.length === 0) {
       return res.status(404).json({ message: "Laporan tidak ditemukan atau bukan milik Anda." });
     }
+
+    const laporan = rows[0];
+
+    // Laporan baru (punya token_akses_hash) wajib token yang cocok.
+    // Laporan lama (token NULL) tetap wajib kode_laporan.
+    if (laporan.token_akses_hash) {
+      const token = req.headers["x-akses-token"];
+      if (!token || hashToken(token) !== laporan.token_akses_hash) {
+        return res.status(403).json({ message: "Token akses laporan tidak valid." });
+      }
+    } else {
+      // Laporan lama: wajib kode_laporan. Bila kode_laporan NULL
+      // (data lama), fallback ke id_laporan sebagai identitas.
+      if (!kode) {
+        return res.status(400).json({ message: "Parameter kode_laporan wajib disertakan." });
+      }
+      const kodeExpected = laporan.kode_laporan ?? String(laporan.id_laporan);
+      if (String(kode) !== String(kodeExpected)) {
+        return res.status(404).json({ message: "Laporan tidak ditemukan atau bukan milik Anda." });
+      }
+    }
+
+    // Jangan kirim hash token ke klien
+    delete laporan.token_akses_hash;
 
     // Ambil foto laporan
     const [fotos] = await db.query(
@@ -257,15 +341,21 @@ router.post("/", upload.single("foto"), async (req, res) => {
     // Generate kode laporan unik
     const kode_laporan = await generateKodeLaporan(conn);
 
+    // Token akses acak — plaintext hanya dikembalikan sekali ke klien,
+    // yang disimpan adalah hash SHA-256-nya.
+    const tokenAkses = generateTokenAkses();
+    const tokenAksesHash = hashToken(tokenAkses);
+
     // Insert laporan
     const [resultLaporan] = await conn.query(
       `INSERT INTO laporan
-       (kode_laporan, nama_pelapor, kategori_pelapor, nomor_induk,
+       (kode_laporan, token_akses_hash, nama_pelapor, kategori_pelapor, nomor_induk,
         id_fasilitas, lokasi_gedung, detail_lokasi,
         jenis_fasilitas, nama_fasilitas, deskripsi)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         kode_laporan,
+        tokenAksesHash,
         nama_pelapor || null,
         kategori_pelapor || null,
         nomor_induk || null,
@@ -294,6 +384,7 @@ router.post("/", upload.single("foto"), async (req, res) => {
       message: "Laporan berhasil dikirim!",
       id_laporan,
       kode_laporan,
+      token_akses: tokenAkses,
       status: "Menunggu verifikasi",
     });
   } catch (error) {
@@ -310,16 +401,36 @@ router.post("/", upload.single("foto"), async (req, res) => {
 router.use(multerErrorHandler);
 
 // ── PUT update laporan (Admin) ──────────────────────────────
+// Hanya mengubah field yang dikirim — field yang tidak ada di
+// body tidak disentuh (mencegah tertimpanya nilai menjadi NULL).
+const FIELD_LAPORAN_BISA_DIUBAH = [
+  "tingkat_kerusakan",
+  "dampak",
+  "prioritas",
+  "status",
+  "alasan_penolakan",
+];
+
 router.put("/:id", async (req, res) => {
   try {
-    const { tingkat_kerusakan, dampak, prioritas, status, alasan_penolakan } = req.body;
+    const setClauses = [];
+    const params = [];
 
+    for (const field of FIELD_LAPORAN_BISA_DIUBAH) {
+      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+        setClauses.push(`${field} = ?`);
+        params.push(field === "alasan_penolakan" ? (req.body[field] || null) : req.body[field]);
+      }
+    }
+
+    if (setClauses.length === 0) {
+      return res.status(400).json({ message: "Tidak ada field yang diperbarui." });
+    }
+
+    params.push(req.params.id);
     await db.query(
-      `UPDATE laporan SET
-        tingkat_kerusakan = ?, dampak = ?, prioritas = ?,
-        status = ?, alasan_penolakan = ?
-       WHERE id_laporan = ?`,
-      [tingkat_kerusakan, dampak, prioritas, status, alasan_penolakan || null, req.params.id]
+      `UPDATE laporan SET ${setClauses.join(", ")} WHERE id_laporan = ?`,
+      params
     );
 
     res.json({ message: "Laporan berhasil diperbarui!" });

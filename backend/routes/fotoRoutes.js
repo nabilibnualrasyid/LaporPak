@@ -24,6 +24,25 @@ const upload = multer({
   },
 });
 
+// GET semua foto — dipakai admin & petugas untuk menampilkan
+// foto laporan dan bukti perbaikan (difilter per id_laporan di klien)
+router.get("/", async (req, res) => {
+  try {
+    const { id_laporan } = req.query;
+    const sql = id_laporan
+      ? "SELECT * FROM foto_laporan WHERE id_laporan = ? ORDER BY created_at ASC"
+      : "SELECT * FROM foto_laporan ORDER BY created_at DESC";
+    const params = id_laporan ? [id_laporan] : [];
+    const [rows] = await db.query(sql, params);
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({
+      message: "Gagal mengambil data foto",
+      error: error.sqlMessage || error.message,
+    });
+  }
+});
+
 
 router.post("/", upload.single("foto"), async (req, res) => {
   try {

@@ -6,20 +6,20 @@
 
 /* ─── CSS Variables ──────────────────────────────────── */
 :root {
-  --storm-primary:    #173B50;
-  --storm-dark:       #173B50;
-  --storm-secondary:  #287C91;
-  --storm-soft:       #C6DCE6;
-  --storm-background: #EAF3F7;
-  --storm-light:      #F7F9FA;
+  --storm-primary:    #1D4ED8;
+  --storm-dark:       #1D4ED8;
+  --storm-secondary:  #2563EB;
+  --storm-soft:       #E2E8F0;
+  --storm-background: #EFF6FF;
+  --storm-light:      #F8FAFC;
   --storm-white:      #FFFFFF;
-  --storm-text:       #263746;
-  --storm-muted:      #607D8B;
-  --storm-accent:     #287C91;
+  --storm-text:       #0F172A;
+  --storm-muted:      #64748B;
+  --storm-accent:     #2563EB;
 
   --lp-radius:     10px;
-  --lp-shadow:     0 2px 12px rgba(38, 50, 56, 0.08);
-  --lp-shadow-md:  0 4px 24px rgba(38, 50, 56, 0.12);
+  --lp-shadow:     0 2px 12px rgba(15, 23, 42, 0.08);
+  --lp-shadow-md:  0 4px 24px rgba(15, 23, 42, 0.12);
   --lp-transition: 0.22s ease;
 }
 
@@ -189,7 +189,7 @@
   transition: box-shadow var(--lp-transition);
 }
 .lp-navbar--scrolled {
-  box-shadow: 0 2px 16px rgba(38, 50, 56, 0.10);
+  box-shadow: 0 2px 16px rgba(15, 23, 42, 0.10);
 }
 .lp-navbar__inner {
   max-width: 1280px;
@@ -605,7 +605,7 @@
   color: #ffffff !important;
 }
 .lp-role-card--admin .lp-role-card__desc {
-  color: #EDF4F7;
+  color: #EFF6FF;
 }
 
 /* Shared icon box */
@@ -654,7 +654,7 @@
 }
 .lp-cta__desc {
   font-size: 17px;
-  color: #EDF4F7;
+  color: #EFF6FF;
   line-height: 1.7;
   max-width: 560px;
   margin: 0 auto 32px;

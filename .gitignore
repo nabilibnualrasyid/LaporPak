@@ -39,6 +39,10 @@ backend/uploads/
 # Generated QR Code
 backend/generated/
 
+# Database backups
+backups/
+database/backups/
+
 # Local Postman testing
 .postman/
 postman/

@@ -5,39 +5,17 @@ import BuatLaporan from '../../pages/pengguna/BuatLaporan'
 import StatusLaporan from '../../pages/pengguna/StatusLaporan'
 import RiwayatLaporan from '../../pages/pengguna/RiwayatLaporan'
 
-function PenggunaRoutes({ onLogout, laporanPengguna, setLaporanPengguna }) {
+function PenggunaRoutes({ onLogout }) {
   return (
     <Routes>
       <Route
         path="/pengguna"
         element={<PenggunaLayout onLogout={onLogout} />}
       >
-        <Route
-          index
-          element={
-            <Dashboard
-              laporanPengguna={laporanPengguna}
-              onLogout={onLogout}
-            />
-          }
-        />
-        <Route
-          path="laporan"
-          element={
-            <BuatLaporan
-              laporanPengguna={laporanPengguna}
-              setLaporanPengguna={setLaporanPengguna}
-            />
-          }
-        />
-        <Route
-          path="status"
-          element={<StatusLaporan laporanPengguna={laporanPengguna} />}
-        />
-        <Route
-          path="riwayat"
-          element={<RiwayatLaporan laporanPengguna={laporanPengguna} />}
-        />
+        <Route index element={<Dashboard onLogout={onLogout} />} />
+        <Route path="laporan" element={<BuatLaporan />} />
+        <Route path="status" element={<StatusLaporan />} />
+        <Route path="riwayat" element={<RiwayatLaporan />} />
         {/* /pengguna/fasilitas dihapus — redirect ke beranda pengguna */}
         <Route path="fasilitas" element={<Navigate to="/pengguna" replace />} />
       </Route>

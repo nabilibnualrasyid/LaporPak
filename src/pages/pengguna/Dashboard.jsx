@@ -62,9 +62,9 @@ function PenggunaDashboard() {
   const selesai  = semuaLaporan.filter(l => l.status?.toLowerCase().includes('selesai')).length
 
   const aksesMenu = [
-    { icon: <IconPlusCircle />, label: 'Buat Laporan',    to: '/pengguna/laporan',  warna: '#1F6678' },
-    { icon: <IconActivity />,   label: 'Status Laporan',  to: '/pengguna/status',   warna: '#287C91' },
-    { icon: <IconHistory />,    label: 'Riwayat Laporan', to: '/pengguna/riwayat',  warna: '#1F6678' },
+    { icon: <IconPlusCircle />, label: 'Buat Laporan',    to: '/pengguna/laporan',  warna: '#2563EB' },
+    { icon: <IconActivity />,   label: 'Status Laporan',  to: '/pengguna/status',   warna: '#2563EB' },
+    { icon: <IconHistory />,    label: 'Riwayat Laporan', to: '/pengguna/riwayat',  warna: '#2563EB' },
   ]
 
   return (

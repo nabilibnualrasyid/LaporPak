@@ -1,34 +1,57 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useLaporanPengguna } from '../../hooks/useLaporanPengguna'
 
 function badgeKelas(status) {
   const s = status?.toLowerCase()
   if (s?.includes('selesai')) return 'pg-badge--selesai'
-  if (s?.includes('diperbaiki') || s?.includes('penanganan') || s?.includes('dalam')) return 'pg-badge--proses'
+  if (s?.includes('diperbaiki') || s?.includes('penanganan') || s?.includes('dalam') || s?.includes('proses')) return 'pg-badge--proses'
+  if (s?.includes('ditolak')) return 'pg-badge--ditolak'
   return 'pg-badge--menunggu'
 }
 
-function RiwayatLaporan({ laporanPengguna }) {
+function formatTanggal(iso) {
+  if (!iso) return '-'
+  return new Date(iso).toLocaleDateString('id-ID', {
+    day: '2-digit', month: 'long', year: 'numeric',
+  })
+}
+
+const STATUS_LIST = ['Semua', 'Menunggu verifikasi', 'Diverifikasi', 'Dalam Proses', 'Selesai', 'Ditolak']
+
+function RiwayatLaporan() {
   const navigate = useNavigate()
   const [cari, setCari] = useState('')
   const [filterStatus, setFilterStatus] = useState('Semua')
 
-  const statusList = ['Semua', 'Menunggu verifikasi', 'Diverifikasi', 'Menunggu penanganan', 'Sedang diperbaiki', 'Selesai']
+  const { data, loading, error } = useLaporanPengguna({ limit: 100 })
 
-  const filtered = laporanPengguna.filter(lap => {
+  const filtered = data.filter(lap => {
     const cocokStatus = filterStatus === 'Semua' || lap.status === filterStatus
-    const cocokCari = lap.fasilitas?.toLowerCase().includes(cari.toLowerCase()) ||
-                      lap.lokasi?.toLowerCase().includes(cari.toLowerCase()) ||
-                      lap.id?.toLowerCase().includes(cari.toLowerCase())
+    const cocokCari =
+      (lap.kode_laporan || '').toLowerCase().includes(cari.toLowerCase()) ||
+      (lap.nama_fasilitas || '').toLowerCase().includes(cari.toLowerCase()) ||
+      (lap.lokasi_gedung || '').toLowerCase().includes(cari.toLowerCase()) ||
+      (lap.detail_lokasi || '').toLowerCase().includes(cari.toLowerCase())
     return cocokStatus && cocokCari
   })
 
-  if (laporanPengguna.length === 0) {
+  if (error) {
+    return (
+      <div className="pg-content">
+        <div className="pg-panel">
+          <div className="pg-empty"><p style={{ color: '#B91C1C' }}>{error}</p></div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!loading && data.length === 0) {
     return (
       <div className="pg-content">
         <div className="pg-panel">
           <div className="pg-empty">
-            <p style={{ fontSize: 16, fontWeight: 600, color: '#263746', marginBottom: 6 }}>Belum ada laporan yang dibuat.</p>
+            <p style={{ fontSize: 16, fontWeight: 600, color: '#0F172A', marginBottom: 6 }}>Belum ada laporan yang dibuat.</p>
             <p style={{ fontSize: 13 }}>Mulai laporkan kerusakan fasilitas kampus yang Anda temukan.</p>
             <button className="pg-btn-dark" style={{ marginTop: 8 }} onClick={() => navigate('/pengguna/laporan')}>
               Buat Laporan Pertama
@@ -43,8 +66,8 @@ function RiwayatLaporan({ laporanPengguna }) {
     <div className="pg-content">
       <div className="pg-panel-heading" style={{ marginBottom: 0 }}>
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 700, color: '#263746' }}>Riwayat Laporan</h2>
-          <p style={{ margin: 0, fontSize: 13, color: '#607D8B' }}>Semua laporan yang pernah Anda buat</p>
+          <h2 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 700, color: '#0F172A' }}>Riwayat Laporan</h2>
+          <p style={{ margin: 0, fontSize: 13, color: '#64748B' }}>Semua laporan yang pernah Anda buat</p>
         </div>
         <button className="pg-btn-dark pg-btn-sm" onClick={() => navigate('/pengguna/laporan')}>
           + Buat Laporan
@@ -65,11 +88,11 @@ function RiwayatLaporan({ laporanPengguna }) {
           value={filterStatus}
           onChange={e => setFilterStatus(e.target.value)}
         >
-          {statusList.map(s => <option key={s} value={s}>{s}</option>)}
+          {STATUS_LIST.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
 
-      <p style={{ margin: '-4px 0 4px', fontSize: 12, color: '#607D8B' }}>
+      <p style={{ margin: '-4px 0 4px', fontSize: 12, color: '#64748B' }}>
         {filtered.length} laporan ditemukan
       </p>
 
@@ -93,11 +116,11 @@ function RiwayatLaporan({ laporanPengguna }) {
               </thead>
               <tbody>
                 {filtered.map(lap => (
-                  <tr key={lap.id}>
-                    <td><code>{lap.id}</code></td>
-                    <td><strong>{lap.fasilitas}</strong></td>
-                    <td><small>{lap.lokasi}</small></td>
-                    <td><small>{lap.tanggal || '-'}</small></td>
+                  <tr key={lap.id_laporan}>
+                    <td><code>{lap.kode_laporan || `LP-${String(lap.id_laporan).padStart(3, '0')}`}</code></td>
+                    <td><strong>{lap.nama_fasilitas}</strong></td>
+                    <td><small>{lap.lokasi_gedung} – {lap.detail_lokasi}</small></td>
+                    <td><small>{formatTanggal(lap.created_at)}</small></td>
                     <td><span className={`pg-badge ${badgeKelas(lap.status)}`}>{lap.status}</span></td>
                     <td>
                       <button

@@ -49,15 +49,6 @@ function IconLogout() {
     </svg>
   )
 }
-function IconBell() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  )
-}
 // ──────────────────────────────────────────────────────
 
 const menuPengguna = [
@@ -122,13 +113,6 @@ function PenggunaLayout({ onLogout }) {
         </nav>
 
         <div className="pg-sidebar-bottom">
-          <div className="pg-user-info">
-            <div className="pg-avatar">P</div>
-            <div>
-              <strong>Pengguna</strong>
-              <small>Pengguna LaporPak</small>
-            </div>
-          </div>
           <button type="button" className="pg-logout-btn" onClick={handleLogout}>
   <IconLogout /> Kembali ke Beranda
 </button>
@@ -154,21 +138,6 @@ function PenggunaLayout({ onLogout }) {
             </div>
           </div>
 
-          <div className="pg-header-right">
-            <button className="pg-notif-btn" aria-label="Notifikasi">
-              <IconBell />
-            </button>
-            <div className="pg-header-user">
-              <div className="pg-avatar">P</div>
-              <div className="pg-header-user-info">
-                <strong>Pengguna</strong>
-                <small>Pengguna LaporPak</small>
-              </div>
-            </div>
-            <button className="pg-header-logout" onClick={handleLogout}>
-              <IconLogout /> Keluar
-            </button>
-          </div>
         </header>
 
         {/* Page content */}
