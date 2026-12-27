@@ -5,9 +5,9 @@ function LaporanKerusakan({ laporan, onSelect }) {
     <ReportTable
       laporan={laporan}
       onSelect={onSelect}
-      kolom={['id', 'fasilitas', 'kerusakan', 'status']}
-      judul="Laporan Kerusakan"
-      deskripsi="Semua laporan yang masuk. Pilih Detail untuk menilai laporan."
+      kolom={['id', 'fasilitas', 'kerusakan', 'dampak', 'prioritas', 'teknisi', 'status']}
+      judul="Laporan"
+      deskripsi="Semua laporan yang masuk. Halaman ini hanya untuk melihat. Untuk memproses, buka menu Kelola Laporan."
     />
   )
 }

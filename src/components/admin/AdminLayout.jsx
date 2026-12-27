@@ -5,9 +5,8 @@ import '../AdminDashboard.css'
 
 const menuAdmin = [
   { label: 'Dashboard', icon: '▦', to: '/admin' },
-  { label: 'Laporan Kerusakan', icon: '▤', to: '/admin/laporan' },
-  { label: 'Prioritas & Dampak', icon: '⚑', to: '/admin/prioritas' },
-  { label: 'Penugasan Teknisi', icon: '♙', to: '/admin/penugasan' },
+  { label: 'Laporan', icon: '▤', to: '/admin/laporan' },
+  { label: 'Kelola Laporan', icon: '⚑', to: '/admin/kelola' },
   { label: 'Progres Perbaikan', icon: '↗', to: '/admin/progres' },
   { label: 'Rekapitulasi', icon: '▥', to: '/admin/rekapitulasi' },
 ]
@@ -29,6 +28,8 @@ function AdminLayout({
 
   const menuAktif =
     menuAdmin.find((menu) => menu.to === location.pathname)?.label || 'Dashboard'
+
+  const modeLihat = location.pathname !== '/admin/kelola'
 
   function handleLogout() {
     navigate('/', { replace: true })
@@ -113,14 +114,15 @@ function AdminLayout({
             <Outlet />
 
             <DetailModal
-              pilihanLaporan={pilihanLaporan}
-              daftarTeknisi={daftarTeknisi}
-              form={form}
-              setForm={setForm}
-              errors={errors}
-              onSimpan={onSimpan}
-              onTutup={onTutup}
-            />
+  modeLihat={modeLihat}
+  pilihanLaporan={pilihanLaporan}
+  daftarTeknisi={daftarTeknisi}
+  form={form}
+  setForm={setForm}
+  errors={errors}
+  onSimpan={onSimpan}
+  onTutup={onTutup}
+/>
           </section>
       </main>
     </div>

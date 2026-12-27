@@ -3,8 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import AdminLayout from './AdminLayout'
 import Dashboard from '../../pages/admin/Dashboard'
 import LaporanKerusakan from '../../pages/admin/LaporanKerusakan'
-import PrioritasDampak from '../../pages/admin/PrioritasDampak'
-import PenugasanTeknisi from '../../pages/admin/PenugasanTeknisi'
+import KelolaLaporan from '../../pages/admin/KelolaLaporan'
 import ProgresPerbaikan from '../../pages/admin/ProgresPerbaikan'
 import Rekapitulasi from '../../pages/admin/Rekapitulasi'
 
@@ -242,26 +241,16 @@ if (teknisiDipilih) {
           }
         />
 
-        <Route
-          path="prioritas"
-          element={
-            <PrioritasDampak
-              laporan={laporan}
-              onSelect={bukaLaporan}
-            />
-          }
-        />
-
-        <Route
-          path="penugasan"
-          element={
-            <PenugasanTeknisi
-              laporan={laporan}
-              onSelect={bukaLaporan}
-            />
-          }
-        />
-
+        
+<Route
+  path="kelola"
+  element={
+    <KelolaLaporan
+      laporan={laporan}
+      onSelect={bukaLaporan}
+    />
+  }
+/>
         <Route
           path="progres"
           element={
