@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import './App.css'
+import API_URL from './config/api'
 import LandingPage from './components/LandingPage'
 import AdminRoutes from './components/admin/AdminRoutes'
 import PetugasRoutes from './components/petugas/PetugasRoutes'
@@ -64,7 +65,7 @@ function App() {
   useEffect(() => {
   async function ambilLaporan() {
     try {
-      const response = await fetch('http://localhost:5000/api/laporan')
+      const response = await fetch(`${API_URL}/api/laporan`)
       const data = await response.json()
 
       if (!response.ok) {
@@ -86,7 +87,7 @@ async function handleLogin(event) {
   setError('')
 
   try {
-    const response = await fetch('http://localhost:5000/api/pengguna/login', {
+    const response = await fetch(`${API_URL}/api/pengguna/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

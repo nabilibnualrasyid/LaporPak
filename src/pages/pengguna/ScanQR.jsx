@@ -93,7 +93,7 @@ function ScanQR({ onBack, onScanSuccess }) {
   // Validasi token ke backend — token berasal dari QR yang dipindai kamera
   async function validasiToken(tokenDariQr) {
     try {
-      const response = await fetch('http://localhost:5000/api/pengguna/qr-login', {
+      const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/pengguna/qr-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: tokenDariQr }),

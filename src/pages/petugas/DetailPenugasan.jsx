@@ -18,7 +18,7 @@ function DetailPenugasan({ laporan, setLaporan, user }) {
   useEffect(() => {
   async function ambilFoto() {
     try {
-      const response = await fetch('http://localhost:5000/api/foto')
+      const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/foto')
       const data = await response.json()
 
       if (!response.ok) {
@@ -99,7 +99,7 @@ async function simpanPerbaikan(e) {
   e.preventDefault()
 
   try {
-    const response = await fetch('http://localhost:5000/api/progres', {
+    const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/progres', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -119,7 +119,7 @@ async function simpanPerbaikan(e) {
     }
 
     const responseStatus = await fetch(
-  `http://localhost:5000/api/laporan/${item.id_laporan || item.id}/status`,
+  `https://laporpak-production-071be219.up.railway.app/api/laporan/${item.id_laporan || item.id}/status`,
   {
     method: 'PATCH',
     headers: {
@@ -149,7 +149,7 @@ if (fileFoto) {
   )
 
   const responseFoto = await fetch(
-    'http://localhost:5000/api/foto',
+    'https://laporpak-production-071be219.up.railway.app/api/foto',
     {
       method: 'POST',
       body: formData,
@@ -295,7 +295,7 @@ if (fileFoto) {
 {daftarFoto.map((foto) => (
   <img
     key={foto.id_foto}
-    src={`http://localhost:5000/uploads/${foto.nama_file}`}
+    src={`https://laporpak-production-071be219.up.railway.app/uploads/${foto.nama_file}`}
     alt="Foto bukti perbaikan"
     style={{
       display: 'block',

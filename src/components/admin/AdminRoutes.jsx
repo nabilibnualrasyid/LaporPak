@@ -14,7 +14,7 @@ function AdminRoutes({ onLogout, laporan, setLaporan }) {
 useEffect(() => {
   async function ambilTeknisi() {
     try {
-      const response = await fetch('http://localhost:5000/api/pengguna')
+      const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/pengguna')
       const data = await response.json()
 
       if (!response.ok) {
@@ -118,7 +118,7 @@ async function simpanPenilaian(e) {
 
   try {
     const response = await fetch(
-      `http://localhost:5000/api/laporan/${pilihanLaporan.id_laporan}`,
+      `https://laporpak-production-071be219.up.railway.app/api/laporan/${pilihanLaporan.id_laporan}`,
       {
         method: 'PUT',
         headers: {
@@ -149,7 +149,7 @@ async function simpanPenilaian(e) {
 
 if (teknisiDipilih) {
   const responsePenugasan = await fetch(
-    "http://localhost:5000/api/penugasan",
+    "https://laporpak-production-071be219.up.railway.app/api/penugasan",
     {
       method: "POST",
       headers: {

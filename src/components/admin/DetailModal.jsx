@@ -43,7 +43,7 @@ function DetailModal({
   useEffect(() => {
     async function ambilFoto() {
       try {
-        const response = await fetch('http://localhost:5000/api/foto')
+        const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/foto')
         const data = await response.json()
 
         if (!response.ok) {
@@ -72,7 +72,7 @@ function DetailModal({
   useEffect(() => {
     async function ambilProgres() {
       try {
-        const response = await fetch('http://localhost:5000/api/progres')
+        const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/progres')
         const data = await response.json()
 
         if (!response.ok) {
@@ -166,7 +166,7 @@ function DetailModal({
             {daftarFoto.map((foto) => (
               <div key={foto.id_foto}>
                 <img
-                  src={`http://localhost:5000/uploads/${foto.nama_file}`}
+                  src={`https://laporpak-production-071be219.up.railway.app/uploads/${foto.nama_file}`}
                   alt="Foto laporan atau bukti perbaikan"
                   style={{
                     width: 150,

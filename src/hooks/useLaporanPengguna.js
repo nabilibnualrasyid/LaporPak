@@ -13,7 +13,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 
-const API = 'http://localhost:5000/api'
+const API = 'https://laporpak-production-071be219.up.railway.app/api'
 const KUNCI_TOKEN = 'laporpak_akses_laporan'
 
 // ── Penyimpanan token akses per laporan (sessionStorage) ──

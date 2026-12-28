@@ -160,7 +160,7 @@ function BuatLaporan() {
       formData.append('deskripsi', form.deskripsi)
       if (foto) formData.append('foto', foto)
 
-      const response = await fetch('http://localhost:5000/api/laporan', {
+      const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/laporan', {
         method: 'POST',
         body: formData,
       })

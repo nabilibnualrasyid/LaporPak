@@ -129,7 +129,7 @@ function StatusLaporan() {
                     {detail.fotos.map((f, i) => (
                       <figure key={i} style={{ margin: 0 }}>
                         <img
-                          src={`http://localhost:5000/uploads/${f.nama_file}`}
+                          src={`https://laporpak-production-071be219.up.railway.app/uploads/${f.nama_file}`}
                           alt={`Foto ${f.jenis_foto}`}
                           style={{ maxWidth: 220, borderRadius: 10, border: '1px solid #E2E8F0', display: 'block' }}
                         />
