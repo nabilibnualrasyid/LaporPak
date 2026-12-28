@@ -50,6 +50,8 @@ app.use("/api/progres", progresRoutes);
 
 app.use("/api/foto", fotoRoutes);
 
-app.listen(5000, () => {
-  console.log("Server berjalan di http://localhost:5000");
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server LaporPak berjalan pada port ${PORT}`);
 });
