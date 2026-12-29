@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { simpanTokenAkses } from '../../hooks/useLaporanPengguna'
+import API_URL from '../../config/api'
 
 const LOKASI_OPTIONS = [
   'Gedung A', 'Gedung B', 'Gedung C', 'Gedung Utama',
@@ -160,7 +161,7 @@ function BuatLaporan() {
       formData.append('deskripsi', form.deskripsi)
       if (foto) formData.append('foto', foto)
 
-      const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/laporan', {
+      const response = await fetch(`${API_URL}/api/laporan`, {
         method: 'POST',
         body: formData,
       })

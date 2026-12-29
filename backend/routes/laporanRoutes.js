@@ -5,8 +5,6 @@ import crypto from "crypto";
 import { extname } from "path";
 import { existsSync, unlinkSync } from "fs";
 
-const router = express.Router();
-
 // ── Helper token akses pelapor ─────────────────────────────
 // Token acak dibuat sekali saat laporan dikirim, hash SHA-256
 // disimpan di DB. Plaintext token hanya ada di sisi klien.
@@ -45,7 +43,7 @@ function identitasDariHeader(req) {
 const storage = multer.diskStorage({
   destination: "uploads/",
   filename: (req, file, cb) => {
-    cb(null, `laporan_${Date.now()}${extname(file.originalname)}`);
+    cb(null, `laporan_${Date.now()}_${crypto.randomBytes(8).toString("hex")}${extname(file.originalname)}`);
   },
 });
 
@@ -53,7 +51,7 @@ const ALLOWED_MIME = ["image/jpeg", "image/jpg", "image/png"];
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 5 },
   fileFilter: (req, file, cb) => {
     if (ALLOWED_MIME.includes(file.mimetype)) {
       cb(null, true);
@@ -76,6 +74,10 @@ function hapusFileJikaAda(filename) {
   }
 }
 
+function hapusFilesJikaAda(files = []) {
+  for (const file of files) hapusFileJikaAda(file.filename);
+}
+
 // ── Helper: Multer error handler (middleware) ──────────────
 // Dipasang setelah setiap route yang menggunakan upload.*
 // Mengubah error Multer dan error format file menjadi respons JSON.
@@ -84,6 +86,7 @@ function multerErrorHandler(err, req, res, next) {
 
   // Bersihkan file yang sudah sempat terupload jika ada error
   hapusFileJikaAda(req.file?.filename);
+  hapusFilesJikaAda(req.files);
 
   if (err instanceof multer.MulterError) {
     // Error dari library Multer sendiri
@@ -136,9 +139,15 @@ async function generateKodeLaporan(conn) {
 }
 
 // ── GET semua laporan (Admin / Teknisi) ────────────────────
+export function createLaporanRouter({
+  database = db,
+  uploadMiddleware = upload.array("foto", 5),
+} = {}) {
+const router = express.Router();
+
 router.get("/", async (req, res) => {
   try {
-    const [rows] = await db.query(
+    const [rows] = await database.query(
       `SELECT
         l.*,
         p.nama AS nama_teknisi,
@@ -196,7 +205,7 @@ router.get("/milik/:nomor_induk", async (req, res) => {
     }
 
     // Hitung total SEBELUM menambahkan LIMIT/OFFSET ke params
-    const [[{ total }]] = await db.query(
+    const [[{ total }]] = await database.query(
       `SELECT COUNT(*) AS total FROM laporan l WHERE ${where}`,
       filterParams
     );
@@ -204,7 +213,7 @@ router.get("/milik/:nomor_induk", async (req, res) => {
     const offset = (Number(page) - 1) * Number(limit);
 
     // Query data: gunakan spread filterParams + tambahkan pagination di sini saja
-    const [rows] = await db.query(
+    const [rows] = await database.query(
       `SELECT
         l.id_laporan, l.kode_laporan, l.nama_fasilitas,
         l.lokasi_gedung, l.detail_lokasi, l.jenis_fasilitas,
@@ -242,7 +251,7 @@ router.get("/milik/:nomor_induk/:id_laporan", async (req, res) => {
       });
     }
 
-    const [rows] = await db.query(
+    const [rows] = await database.query(
       `SELECT
         l.*,
         p.nama AS nama_teknisi,
@@ -284,13 +293,13 @@ router.get("/milik/:nomor_induk/:id_laporan", async (req, res) => {
     delete laporan.token_akses_hash;
 
     // Ambil foto laporan
-    const [fotos] = await db.query(
+    const [fotos] = await database.query(
       `SELECT nama_file, jenis_foto, created_at FROM foto_laporan WHERE id_laporan = ?`,
       [id_laporan]
     );
 
     // Ambil progres / timeline
-    const [progres] = await db.query(
+    const [progres] = await database.query(
       `SELECT pr.keterangan, pr.status, pr.created_at,
               pg.nama AS nama_teknisi
        FROM progres pr
@@ -307,11 +316,11 @@ router.get("/milik/:nomor_induk/:id_laporan", async (req, res) => {
 });
 
 // ── POST buat laporan baru + upload foto (transaksi) ──────
-router.post("/", upload.single("foto"), async (req, res) => {
-  const conn = await db.getConnection();
-  const uploadedFile = req.file?.filename || null;
-
+router.post("/", uploadMiddleware, async (req, res) => {
+  let conn;
+  const uploadedFiles = req.files || [];
   try {
+    conn = await database.getConnection();
     await conn.beginTransaction();
 
     const {
@@ -324,18 +333,79 @@ router.post("/", upload.single("foto"), async (req, res) => {
       jenis_fasilitas,
       nama_fasilitas,
       deskripsi,
+      token_qr,
     } = req.body;
 
-    // Validasi field wajib di backend
-    if (!lokasi_gedung || !detail_lokasi || !jenis_fasilitas || !nama_fasilitas || !deskripsi) {
+    if (!deskripsi) {
       await conn.rollback();
-      hapusFileJikaAda(uploadedFile);
-      return res.status(400).json({ success: false, message: "Semua field wajib diisi." });
+      hapusFilesJikaAda(uploadedFiles);
+      return res.status(400).json({ success: false, message: "Deskripsi kerusakan wajib diisi." });
     }
 
-    if (!req.file) {
+    if (uploadedFiles.length === 0) {
       await conn.rollback();
       return res.status(400).json({ success: false, message: "Foto kerusakan wajib diunggah." });
+    }
+
+    let fasilitasLaporan = {
+      id_fasilitas: id_fasilitas || null,
+      lokasi_gedung,
+      detail_lokasi,
+      jenis_fasilitas,
+      nama_fasilitas,
+    };
+
+    if (token_qr) {
+      if (typeof token_qr !== "string" || !/^[a-f0-9]{64}$/.test(token_qr)) {
+        await conn.rollback();
+        hapusFilesJikaAda(uploadedFiles);
+        return res.status(400).json({ success: false, message: "Token QR tidak valid." });
+      }
+
+      const tokenHash = crypto.createHash("sha256").update(token_qr).digest("hex");
+      const [fasilitas] = await conn.query(
+        `SELECT
+          q.id_fasilitas, q.status, f.nama_fasilitas, f.jenis,
+          f.gedung, f.lokasi, f.ruangan
+         FROM qr_fasilitas q
+         INNER JOIN fasilitas f ON f.id_fasilitas = q.id_fasilitas
+         WHERE q.token_hash = ?
+         LIMIT 1
+         FOR UPDATE`,
+        [tokenHash]
+      );
+
+      if (fasilitas.length === 0) {
+        await conn.rollback();
+        hapusFilesJikaAda(uploadedFiles);
+        return res.status(404).json({ success: false, message: "QR Code tidak ditemukan." });
+      }
+      if (fasilitas[0].status !== "Aktif") {
+        await conn.rollback();
+        hapusFilesJikaAda(uploadedFiles);
+        return res.status(410).json({ success: false, message: "QR Code ini sudah tidak aktif." });
+      }
+
+      const qrFasilitas = fasilitas[0];
+      fasilitasLaporan = {
+        id_fasilitas: qrFasilitas.id_fasilitas,
+        lokasi_gedung: qrFasilitas.gedung || "Gedung tidak dicantumkan",
+        detail_lokasi: [qrFasilitas.lokasi, qrFasilitas.ruangan].filter(Boolean).join(", ")
+          || qrFasilitas.nama_fasilitas,
+        jenis_fasilitas: qrFasilitas.jenis || "Lainnya",
+        nama_fasilitas: qrFasilitas.nama_fasilitas,
+      };
+    }
+
+    if (
+      !fasilitasLaporan.lokasi_gedung
+      || !fasilitasLaporan.detail_lokasi
+      || !fasilitasLaporan.jenis_fasilitas
+      || !fasilitasLaporan.nama_fasilitas
+    ) {
+      await conn.rollback();
+      hapusFilesJikaAda(uploadedFiles);
+      return res.status(400).json({ success: false, message: "Data fasilitas laporan belum lengkap." });
     }
 
     // Generate kode laporan unik
@@ -359,23 +429,24 @@ router.post("/", upload.single("foto"), async (req, res) => {
         nama_pelapor || null,
         kategori_pelapor || null,
         nomor_induk || null,
-        id_fasilitas || null,
-        lokasi_gedung,
-        detail_lokasi,
-        jenis_fasilitas,
-        nama_fasilitas,
+        fasilitasLaporan.id_fasilitas,
+        fasilitasLaporan.lokasi_gedung,
+        fasilitasLaporan.detail_lokasi,
+        fasilitasLaporan.jenis_fasilitas,
+        fasilitasLaporan.nama_fasilitas,
         deskripsi,
       ]
     );
 
     const id_laporan = resultLaporan.insertId;
 
-    // Insert foto
-    await conn.query(
-      `INSERT INTO foto_laporan (id_laporan, nama_file, jenis_foto)
-       VALUES (?, ?, 'Laporan')`,
-      [id_laporan, req.file.filename]
-    );
+    for (const file of uploadedFiles) {
+      await conn.query(
+        `INSERT INTO foto_laporan (id_laporan, nama_file, jenis_foto)
+         VALUES (?, ?, 'Laporan')`,
+        [id_laporan, file.filename]
+      );
+    }
 
     await conn.commit();
 
@@ -388,11 +459,11 @@ router.post("/", upload.single("foto"), async (req, res) => {
       status: "Menunggu verifikasi",
     });
   } catch (error) {
-    await conn.rollback();
-    hapusFileJikaAda(req.file?.filename);
+    if (conn) await conn.rollback();
+    hapusFilesJikaAda(uploadedFiles);
     res.status(500).json({ success: false, message: "Gagal mengirim laporan", error: error.sqlMessage || error.message });
   } finally {
-    conn.release();
+    conn?.release();
   }
 });
 
@@ -428,7 +499,7 @@ router.put("/:id", async (req, res) => {
     }
 
     params.push(req.params.id);
-    await db.query(
+    await database.query(
       `UPDATE laporan SET ${setClauses.join(", ")} WHERE id_laporan = ?`,
       params
     );
@@ -443,11 +514,14 @@ router.put("/:id", async (req, res) => {
 router.patch("/:id/status", async (req, res) => {
   try {
     const { status } = req.body;
-    await db.query("UPDATE laporan SET status = ? WHERE id_laporan = ?", [status, req.params.id]);
+    await database.query("UPDATE laporan SET status = ? WHERE id_laporan = ?", [status, req.params.id]);
     res.json({ message: "Status laporan berhasil diperbarui!" });
   } catch (error) {
     res.status(500).json({ message: "Gagal memperbarui status laporan", error: error.message });
   }
 });
 
-export default router;
+return router;
+}
+
+export default createLaporanRouter();

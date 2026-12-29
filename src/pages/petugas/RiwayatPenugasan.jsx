@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom'
 
 function RiwayatPenugasan({ laporan }) {
   const riwayat = laporan.filter(
-    (item) =>
-      item.teknisi?.trim() === 'Petugas Teknis' &&
-      item.status === 'Selesai',
+    (item) => item.status === 'Selesai',
   )
 
   return (

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import './App.css'
 import API_URL from './config/api'
 import LandingPage from './components/LandingPage'
@@ -8,6 +9,7 @@ import PetugasRoutes from './components/petugas/PetugasRoutes'
 import PenggunaRoutes from './components/pengguna/PenggunaRoutes'
 import Login from './components/Login'
 import ScanQR from './pages/pengguna/ScanQR'
+import AksesQR from './pages/pengguna/AksesQR'
 
 
 function ubahDataLaporan(data) {
@@ -48,10 +50,12 @@ function ubahDataLaporan(data) {
 
 
 function App() {
+  const location = useLocation()
   const [view, setView] = useState('landing')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
+  const [authToken, setAuthToken] = useState('')
   const [error, setError] = useState('')
 
   // Satu sumber data laporan untuk admin dan petugas.
@@ -103,6 +107,7 @@ async function handleLogin(event) {
     }
 
     setUser(data.user)
+    setAuthToken(data.token || '')
     setView('dashboard')
   } catch (error) {
     setError('Tidak dapat terhubung ke server.')
@@ -111,12 +116,20 @@ async function handleLogin(event) {
 
   function handleLogout() {
     setUser(null)
+    setAuthToken('')
     setUsername('')
     setPassword('')
     setError('')
     setView('landing')
   }
 
+  if (location.pathname === '/akses-qr') {
+    return <AksesQR onReportSuccess={() => setView('user-dashboard')} />
+  }
+
+  if (location.pathname.startsWith('/pengguna')) {
+    return <PenggunaRoutes onLogout={handleLogoutPengguna} />
+  }
   
   if (view === 'dashboard' && user) {
     if (user.role === 'admin') {
@@ -125,6 +138,7 @@ async function handleLogin(event) {
           onLogout={handleLogout}
           laporan={laporan}
           setLaporan={setLaporan}
+          authToken={authToken}
         />
       )
     }

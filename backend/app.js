@@ -9,6 +9,7 @@ import laporanRoutes from "./routes/laporanRoutes.js";
 import penugasanRoutes from "./routes/penugasanRoutes.js";
 import progresRoutes from "./routes/progresRoutes.js";
 import fotoRoutes from "./routes/fotoRoutes.js";
+import qrFasilitasRoutes from "./routes/qrFasilitasRoutes.js";
 
 dotenv.config();
 
@@ -49,6 +50,8 @@ app.use("/api/penugasan", penugasanRoutes);
 app.use("/api/progres", progresRoutes);
 
 app.use("/api/foto", fotoRoutes);
+
+app.use("/api/qr-fasilitas", qrFasilitasRoutes);
 
 const PORT = process.env.PORT || 5000;
 

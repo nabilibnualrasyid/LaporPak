@@ -2,9 +2,7 @@
 import { Link } from 'react-router-dom'
 
 function DaftarPenugasan({ laporan }) {
-  const penugasanSaya = laporan.filter(
-    (item) => item.teknisi?.trim() === 'Petugas Teknis',
-  )
+  const penugasanSaya = laporan
 
   return (
     <section className="petugas-page">

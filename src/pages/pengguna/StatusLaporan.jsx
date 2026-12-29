@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLaporanPengguna, ambilDetailLaporan } from '../../hooks/useLaporanPengguna'
+import API_URL from '../../config/api'
 
 const URUTAN_STATUS = [
   'Menunggu verifikasi',
@@ -129,7 +130,7 @@ function StatusLaporan() {
                     {detail.fotos.map((f, i) => (
                       <figure key={i} style={{ margin: 0 }}>
                         <img
-                          src={`https://laporpak-production-071be219.up.railway.app/uploads/${f.nama_file}`}
+                          src={`${API_URL}/uploads/${f.nama_file}`}
                           alt={`Foto ${f.jenis_foto}`}
                           style={{ maxWidth: 220, borderRadius: 10, border: '1px solid #E2E8F0', display: 'block' }}
                         />

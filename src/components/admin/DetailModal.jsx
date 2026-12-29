@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import API_URL from '../../config/api'
 
 const STATUS_PENANGANAN = [
   'Menunggu verifikasi',
@@ -43,7 +44,7 @@ function DetailModal({
   useEffect(() => {
     async function ambilFoto() {
       try {
-        const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/foto')
+        const response = await fetch(`${API_URL}/api/foto`)
         const data = await response.json()
 
         if (!response.ok) {
@@ -72,7 +73,7 @@ function DetailModal({
   useEffect(() => {
     async function ambilProgres() {
       try {
-        const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/progres')
+        const response = await fetch(`${API_URL}/api/progres`)
         const data = await response.json()
 
         if (!response.ok) {
@@ -166,7 +167,7 @@ function DetailModal({
             {daftarFoto.map((foto) => (
               <div key={foto.id_foto}>
                 <img
-                  src={`https://laporpak-production-071be219.up.railway.app/uploads/${foto.nama_file}`}
+                  src={`${API_URL}/uploads/${foto.nama_file}`}
                   alt="Foto laporan atau bukti perbaikan"
                   style={{
                     width: 150,

@@ -6,15 +6,17 @@ import LaporanKerusakan from '../../pages/admin/LaporanKerusakan'
 import KelolaLaporan from '../../pages/admin/KelolaLaporan'
 import ProgresPerbaikan from '../../pages/admin/ProgresPerbaikan'
 import Rekapitulasi from '../../pages/admin/Rekapitulasi'
+import KelolaQRFasilitas from '../../pages/admin/KelolaQRFasilitas'
+import API_URL from '../../config/api'
 
-function AdminRoutes({ onLogout, laporan, setLaporan }) {
+function AdminRoutes({ onLogout, laporan, setLaporan, authToken }) {
 
   const [daftarTeknisi, setDaftarTeknisi] = useState([])
 
 useEffect(() => {
   async function ambilTeknisi() {
     try {
-      const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/pengguna')
+      const response = await fetch(`${API_URL}/api/pengguna`)
       const data = await response.json()
 
       if (!response.ok) {
@@ -118,7 +120,7 @@ async function simpanPenilaian(e) {
 
   try {
     const response = await fetch(
-      `https://laporpak-production-071be219.up.railway.app/api/laporan/${pilihanLaporan.id_laporan}`,
+      `${API_URL}/api/laporan/${pilihanLaporan.id_laporan}`,
       {
         method: 'PUT',
         headers: {
@@ -149,7 +151,7 @@ async function simpanPenilaian(e) {
 
 if (teknisiDipilih) {
   const responsePenugasan = await fetch(
-    "https://laporpak-production-071be219.up.railway.app/api/penugasan",
+    `${API_URL}/api/penugasan`,
     {
       method: "POST",
       headers: {
@@ -264,6 +266,11 @@ if (teknisiDipilih) {
         <Route
           path="rekapitulasi"
           element={<Rekapitulasi laporan={laporan} />}
+        />
+
+        <Route
+          path="qr-fasilitas"
+          element={<KelolaQRFasilitas authToken={authToken} />}
         />
       </Route>
 

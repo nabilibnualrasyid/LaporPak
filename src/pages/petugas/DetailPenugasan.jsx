@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import API_URL from '../../config/api'
 
 function DetailPenugasan({ laporan, setLaporan, user }) {
   const { id } = useParams()
@@ -18,7 +19,7 @@ function DetailPenugasan({ laporan, setLaporan, user }) {
   useEffect(() => {
   async function ambilFoto() {
     try {
-      const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/foto')
+      const response = await fetch(`${API_URL}/api/foto`)
       const data = await response.json()
 
       if (!response.ok) {
@@ -99,7 +100,7 @@ async function simpanPerbaikan(e) {
   e.preventDefault()
 
   try {
-    const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/progres', {
+    const response = await fetch(`${API_URL}/api/progres`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -119,7 +120,7 @@ async function simpanPerbaikan(e) {
     }
 
     const responseStatus = await fetch(
-  `https://laporpak-production-071be219.up.railway.app/api/laporan/${item.id_laporan || item.id}/status`,
+  `${API_URL}/api/laporan/${item.id_laporan || item.id}/status`,
   {
     method: 'PATCH',
     headers: {
@@ -149,7 +150,7 @@ if (fileFoto) {
   )
 
   const responseFoto = await fetch(
-    'https://laporpak-production-071be219.up.railway.app/api/foto',
+    `${API_URL}/api/foto`,
     {
       method: 'POST',
       body: formData,
@@ -295,7 +296,7 @@ if (fileFoto) {
 {daftarFoto.map((foto) => (
   <img
     key={foto.id_foto}
-    src={`https://laporpak-production-071be219.up.railway.app/uploads/${foto.nama_file}`}
+    src={`${API_URL}/uploads/${foto.nama_file}`}
     alt="Foto bukti perbaikan"
     style={{
       display: 'block',

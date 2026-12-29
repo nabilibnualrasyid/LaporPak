@@ -12,8 +12,9 @@
  */
 
 import { useState, useEffect, useCallback } from 'react'
+import API_URL from '../config/api'
 
-const API = 'https://laporpak-production-071be219.up.railway.app/api'
+const API = `${API_URL}/api`
 const KUNCI_TOKEN = 'laporpak_akses_laporan'
 
 // ── Penyimpanan token akses per laporan (sessionStorage) ──

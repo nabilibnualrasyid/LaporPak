@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Html5Qrcode } from 'html5-qrcode'
+import API_URL from '../../config/api'
 import './ScanQR.css'
 
 // ─── Icons (tidak diubah dari existing) ───────────────────
@@ -93,7 +94,7 @@ function ScanQR({ onBack, onScanSuccess }) {
   // Validasi token ke backend — token berasal dari QR yang dipindai kamera
   async function validasiToken(tokenDariQr) {
     try {
-      const response = await fetch('https://laporpak-production-071be219.up.railway.app/api/pengguna/qr-login', {
+      const response = await fetch(`${API_URL}/api/pengguna/qr-login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: tokenDariQr }),
