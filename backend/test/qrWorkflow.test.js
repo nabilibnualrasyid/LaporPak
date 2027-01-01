@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { existsSync, readdirSync, unlinkSync } from "node:fs";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { tmpdir } from "node:os";
+import process from "node:process";
 import { test } from "node:test";
 import express from "express";
 import jwt from "jsonwebtoken";
+import QRCode from "qrcode";
+import { generateQrUniversal } from "../generate-qr.js";
 import { createLaporanRouter } from "../routes/laporanRoutes.js";
 import { createPenggunaRouter } from "../routes/penggunaRoutes.js";
 import { createQrFasilitasRouter, hashTokenQr } from "../routes/qrFasilitasRoutes.js";
@@ -17,6 +23,31 @@ const facility = {
   lokasi: "Lantai 2",
   ruangan: "A203",
 };
+
+test("universal QR generator creates a PNG with the public report form URL", async () => {
+  const outputDir = await mkdtemp(join(tmpdir(), "laporpak-qr-test-"));
+  const outputFile = join(outputDir, "qr-universal.png");
+  let encodedValue;
+
+  try {
+    const generatedPath = await generateQrUniversal({
+      outputFile,
+      qrCode: {
+        async toBuffer(value, options) {
+          encodedValue = value;
+          return QRCode.toBuffer(value, options);
+        },
+      },
+    });
+
+    assert.equal(generatedPath, outputFile);
+    assert.equal(encodedValue, "https://laporpak-three.vercel.app/pengguna/laporan");
+    const png = await readFile(generatedPath);
+    assert.deepEqual(png.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  } finally {
+    await rm(outputDir, { recursive: true, force: true });
+  }
+});
 
 function createDatabase() {
   const qrs = [];

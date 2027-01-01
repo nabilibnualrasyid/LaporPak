@@ -6,10 +6,9 @@ import LaporanKerusakan from '../../pages/admin/LaporanKerusakan'
 import KelolaLaporan from '../../pages/admin/KelolaLaporan'
 import ProgresPerbaikan from '../../pages/admin/ProgresPerbaikan'
 import Rekapitulasi from '../../pages/admin/Rekapitulasi'
-import KelolaQRFasilitas from '../../pages/admin/KelolaQRFasilitas'
 import API_URL from '../../config/api'
 
-function AdminRoutes({ onLogout, laporan, setLaporan, authToken }) {
+function AdminRoutes({ onLogout, laporan, setLaporan }) {
 
   const [daftarTeknisi, setDaftarTeknisi] = useState([])
 
@@ -181,10 +180,15 @@ if (teknisiDipilih) {
                   ? 'Ditolak'
                   : statusDatabase === 'Diverifikasi'
                     ? 'Menunggu Penanganan'
-                    : form.statusPenanganan,
+                    : statusDatabase === 'Dalam Proses'
+                      ? 'Dalam penanganan'
+                      : statusDatabase,
               kerusakan: form.kerusakan,
               dampak: form.dampak,
               prioritas: form.prioritas,
+              teknisi: teknisiDipilih?.nama || item.teknisi || '',
+              usernameTeknisi:
+                teknisiDipilih?.username || item.usernameTeknisi || '',
             }
           : item
       )
@@ -268,10 +272,6 @@ if (teknisiDipilih) {
           element={<Rekapitulasi laporan={laporan} />}
         />
 
-        <Route
-          path="qr-fasilitas"
-          element={<KelolaQRFasilitas authToken={authToken} />}
-        />
       </Route>
 
       <Route path="*" element={<Navigate to="/admin" replace />} />

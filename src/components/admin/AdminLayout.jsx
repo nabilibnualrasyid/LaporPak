@@ -9,7 +9,6 @@ const menuAdmin = [
   { label: 'Kelola Laporan', icon: '⚑', to: '/admin/kelola' },
   { label: 'Progres Perbaikan', icon: '↗', to: '/admin/progres' },
   { label: 'Rekapitulasi', icon: '▥', to: '/admin/rekapitulasi' },
-  { label: 'QR Fasilitas', icon: '▦', to: '/admin/qr-fasilitas' },
 ]
 
 function AdminLayout({

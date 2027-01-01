@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { simpanTokenAkses } from '../../hooks/useLaporanPengguna'
 import API_URL from '../../config/api'
@@ -17,7 +17,7 @@ const JENIS_OPTIONS = [
 const KATEGORI_PELAPOR = [
   { value: 'Mahasiswa',                   namaLabel: 'Nama Mahasiswa',                  namaPlaceholder: 'Masukkan nama lengkap mahasiswa', nomorLabel: 'NIM',                        nomorPlaceholder: 'Masukkan NIM' },
   { value: 'Dosen',                        namaLabel: 'Nama Dosen',                       namaPlaceholder: 'Masukkan nama lengkap dosen',      nomorLabel: 'NIP',                        nomorPlaceholder: 'Masukkan NIP' },
-  { value: 'Tenaga Kependidikan (Tendik)', namaLabel: 'Nama Tendik',                      namaPlaceholder: 'Masukkan nama lengkap tendik',     nororLabel: 'NIP/Nomor Induk Pegawai',    nomorPlaceholder: 'Masukkan nomor induk pegawai' },
+  { value: 'Tenaga Kependidikan (Tendik)', namaLabel: 'Nama Tendik',                      namaPlaceholder: 'Masukkan nama lengkap tendik',     nomorLabel: 'NIP/Nomor Induk Pegawai',    nomorPlaceholder: 'Masukkan nomor induk pegawai' },
 ]
 
 // Kembalikan config label/placeholder berdasarkan kategori yang dipilih
@@ -27,19 +27,6 @@ function konfKategori(kategori) {
 
 // Field wajib untuk detail kerusakan (tidak termasuk identitas karena divalidasi terpisah)
 const FIELD_WAJIB_KERUSAKAN = ['lokasi', 'detailLokasi', 'jenisFasilitas', 'namaFasilitas', 'deskripsi']
-
-function buatId() {
-  const now = new Date()
-  const tgl = now.toISOString().slice(2, 10).replace(/-/g, '')
-  const acak = Math.floor(Math.random() * 900 + 100)
-  return `LP-${tgl}-${acak}`
-}
-
-function formatTanggal(iso) {
-  return new Date(iso).toLocaleDateString('id-ID', {
-    day: '2-digit', month: 'long', year: 'numeric',
-  })
-}
 
 const FORM_AWAL = {
   // Identitas pelapor
@@ -59,7 +46,17 @@ function BuatLaporan() {
   const location = useLocation()
   const fasilitasDipilih = location.state?.fasilitasDipilih || null
 
-  const [form, setForm] = useState(FORM_AWAL)
+  const [form, setForm] = useState(() => {
+    if (!fasilitasDipilih) return FORM_AWAL
+    const [gedung] = fasilitasDipilih.lokasi.split(' - ')
+    return {
+      ...FORM_AWAL,
+      lokasi: gedung || '',
+      detailLokasi: fasilitasDipilih.lokasi,
+      jenisFasilitas: fasilitasDipilih.kategori.split(' ')[0] || '',
+      namaFasilitas: fasilitasDipilih.nama,
+    }
+  })
   const [errors, setErrors] = useState({})
   const [foto, setFoto] = useState(null)
   const [fotoPreview, setFotoPreview] = useState(null)
@@ -67,20 +64,6 @@ function BuatLaporan() {
   const [langkah, setLangkah] = useState('form') // 'form' | 'konfirmasi' | 'sukses'
   const [idBaru, setIdBaru] = useState('')
   const [kirimLoading, setKirimLoading] = useState(false)
-
-  // Auto-fill dari halaman Fasilitas (jika pernah dikunjungi sebelum dihapus)
-  useEffect(() => {
-    if (fasilitasDipilih) {
-      const [gedung] = fasilitasDipilih.lokasi.split(' - ')
-      setForm(prev => ({
-        ...prev,
-        lokasi: gedung || '',
-        detailLokasi: fasilitasDipilih.lokasi,
-        jenisFasilitas: fasilitasDipilih.kategori.split(' ')[0] || '',
-        namaFasilitas: fasilitasDipilih.nama,
-      }))
-    }
-  }, [fasilitasDipilih])
 
   // Reset nama/nomor saat kategori berubah agar tidak ada data kategori lama
   function handleKategoriChange(e) {
@@ -187,7 +170,7 @@ function BuatLaporan() {
       setIdBaru(data.kode_laporan)
       setKirimLoading(false)
       setLangkah('sukses')
-    } catch (err) {
+    } catch {
       setKirimLoading(false)
       setErrors({ submit: 'Tidak dapat terhubung ke server.' })
       setLangkah('form')
@@ -226,7 +209,7 @@ function BuatLaporan() {
   // ── Tampilan: Konfirmasi ──
   if (langkah === 'konfirmasi') {
     const kf = konfKategori(form.kategoriPelapor)
-    const labelNomor = kf?.nororLabel || kf?.nomorLabel || 'NIM/NIP'
+    const labelNomor = kf?.nomorLabel || 'NIM/NIP'
     return (
       <div className="pg-content">
         <div className="pg-panel">
@@ -321,7 +304,7 @@ function BuatLaporan() {
                 {errors.namaPelapor && <p className="pg-field-error">{errors.namaPelapor}</p>}
               </div>
               <div className="pg-field">
-                <label>{kf.nororLabel || kf.nomorLabel} <span className="pg-required">*</span></label>
+                <label>{kf.nomorLabel} <span className="pg-required">*</span></label>
                 <input
                   type="text"
                   name="nomorIndukPelapor"

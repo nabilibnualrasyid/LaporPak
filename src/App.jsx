@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import './App.css'
 import API_URL from './config/api'
 import LandingPage from './components/LandingPage'
@@ -8,7 +8,6 @@ import AdminRoutes from './components/admin/AdminRoutes'
 import PetugasRoutes from './components/petugas/PetugasRoutes'
 import PenggunaRoutes from './components/pengguna/PenggunaRoutes'
 import Login from './components/Login'
-import ScanQR from './pages/pengguna/ScanQR'
 import AksesQR from './pages/pengguna/AksesQR'
 
 
@@ -40,6 +39,7 @@ function ubahDataLaporan(data) {
       status,
       verifikasi,
       alasanPenolakan: item.alasan_penolakan || '',
+      teknisi: item.nama_teknisi || '',
       namaPelapor: item.nama_pelapor,
       kategoriPelapor: item.kategori_pelapor,
       nomorIndukPelapor: item.nomor_induk,
@@ -51,11 +51,12 @@ function ubahDataLaporan(data) {
 
 function App() {
   const location = useLocation()
+  const navigate = useNavigate()
   const [view, setView] = useState('landing')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [authToken, setAuthToken] = useState('')
+  const [, setAuthToken] = useState('')
   const [error, setError] = useState('')
 
   // Satu sumber data laporan untuk admin dan petugas.
@@ -109,7 +110,7 @@ async function handleLogin(event) {
     setUser(data.user)
     setAuthToken(data.token || '')
     setView('dashboard')
-  } catch (error) {
+  } catch {
     setError('Tidak dapat terhubung ke server.')
   }
 }
@@ -138,7 +139,6 @@ async function handleLogin(event) {
           onLogout={handleLogout}
           laporan={laporan}
           setLaporan={setLaporan}
-          authToken={authToken}
         />
       )
     }
@@ -170,20 +170,16 @@ async function handleLogin(event) {
   )
 } 
 
-  if (view === 'scan-qr') {
-    return (
-      <ScanQR
-        onBack={() => setView('landing')}
-        onScanSuccess={() => setView('user-dashboard')}
-      />
-    )
-  }
-
   if (view === 'user-dashboard') {
     return <PenggunaRoutes onLogout={handleLogoutPengguna} />
   }
 
-  return <LandingPage onGoToLogin={() => setView('login')} onGoToUser={() => setView('scan-qr')} />
+  return (
+    <LandingPage
+      onGoToLogin={() => setView('login')}
+      onGoToUser={() => navigate('/pengguna/laporan')}
+    />
+  )
 }
 
 export default App

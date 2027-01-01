@@ -30,12 +30,10 @@
   width: 100%;
   max-width: 440px;
   padding: 34px 38px 30px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid #E2E8F0;
   border-radius: 18px;
-  background: rgba(247, 249, 250, 0.96);
-  box-shadow: 0 22px 60px rgba(13, 35, 49, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: #FFFFFF;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16);
   animation: loginAppear 0.4s ease-out;
 }
 

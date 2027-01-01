@@ -1,68 +1,39 @@
-/**
- * generate-qr.js
- * Script untuk membuat file QR Code Universal LaporPak.
- *
- * Cara menjalankan:
- *   node generate-qr.js
- *
- * Output:
- *   backend/generated/qr-universal.png
- *
- * Token diambil dari QR_UNIVERSAL_TOKEN di file .env.
- * Jalankan ulang script ini setiap kali token berubah.
- */
-
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import process from "node:process";
 import QRCode from "qrcode";
-import dotenv from "dotenv";
-import { join, dirname } from "path";
-import { existsSync, mkdirSync } from "fs";
-import { fileURLToPath } from "url";
 
-dotenv.config();
+const scriptPath = fileURLToPath(import.meta.url);
+const outputPath = join(dirname(scriptPath), "generated", "qr-universal.png");
+const destinationUrl = "https://laporpak-three.vercel.app/pengguna/laporan";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+export async function generateQrUniversal({
+  qrCode = QRCode,
+  outputFile = outputPath,
+} = {}) {
+  const png = await qrCode.toBuffer(destinationUrl, {
+    type: "png",
+    width: 800,
+    margin: 4,
+    errorCorrectionLevel: "H",
+    color: { dark: "#000000", light: "#FFFFFF" },
+  });
 
-// ── Validasi token ─────────────────────────────────────────
-const token = process.env.QR_UNIVERSAL_TOKEN;
-
-if (!token || token.trim() === "") {
-  console.error("ERROR: QR_UNIVERSAL_TOKEN tidak ditemukan di file .env");
-  process.exit(1);
+  await mkdir(dirname(outputFile), { recursive: true });
+  await writeFile(outputFile, png);
+  return outputFile;
 }
 
-// ── Siapkan folder output ─────────────────────────────────
-const outputDir = join(__dirname, "generated");
-if (!existsSync(outputDir)) {
-  mkdirSync(outputDir, { recursive: true });
+async function main() {
+  const generatedPath = await generateQrUniversal();
+  console.log(`QR universal berhasil dibuat: ${generatedPath}`);
+  console.log(`URL tujuan: ${destinationUrl}`);
 }
 
-const outputPath = join(outputDir, "qr-universal.png");
-
-// ── Opsi QR Code ──────────────────────────────────────────
-const options = {
-  type: "png",
-  width: 800,          // resolusi tinggi untuk cetak
-  margin: 4,           // margin putih yang cukup agar scanner mudah membaca
-  errorCorrectionLevel: "H", // Level H = tahan 30% kerusakan, cocok untuk cetak
-  color: {
-    dark: "#000000",   // modul QR hitam
-    light: "#FFFFFF",  // latar belakang putih
-  },
-};
-
-// ── Generate QR ke file PNG ───────────────────────────────
-console.log("Membuat QR Code Universal LaporPak...");
-
-QRCode.toFile(outputPath, token, options, (err) => {
-  if (err) {
-    console.error("Gagal membuat QR Code:", err.message);
-    process.exit(1);
-  }
-
-  // Tampilkan path tanpa menampilkan isi token
-  console.log("QR Code berhasil dibuat.");
-  console.log("Lokasi file:", outputPath);
-  console.log("Resolusi  : 800 x 800 px");
-  console.log("Format    : PNG");
-  console.log("Siap untuk dicetak dan ditempel di area kampus.");
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error("Gagal membuat QR universal:", error.message);
+    process.exitCode = 1;
+  });
+}
